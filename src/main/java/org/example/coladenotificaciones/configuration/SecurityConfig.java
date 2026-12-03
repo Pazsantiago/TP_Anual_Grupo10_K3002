@@ -1,5 +1,6 @@
 package org.example.coladenotificaciones.configuration;
 
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -14,6 +15,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/**", "/actuator/health/**", "/actuator/health/liveness").permitAll()
+                        .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
                         .requestMatchers("/error", "/management/**").permitAll()
                         .anyRequest().authenticated() // Exige token para cualquier endpoint
                         // .anyRequest().permitAll() // Permite todas las peticiones sin autenticar
