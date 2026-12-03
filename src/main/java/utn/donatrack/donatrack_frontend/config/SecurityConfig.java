@@ -27,22 +27,22 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas accesibles por cualquiera
-                        .requestMatchers("/css/**", "/js/**", "/error/**", "/images/**", "/error/**", "/login", "/logout", "/login/callback", "/", "/inicio", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/error", "/login", "/logout", "/login/callback", "/inicio", "/", "/donaciones/home", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva", "/logistica/panel").permitAll()
                         // Permisos con Rol
-                        .requestMatchers("/ruta", "/ruta/iniciar").hasRole("CHOFER")
+                        // Particular --> General
                         .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones").hasAnyRole("ENTIDAD", "DONANTE")
-                        .requestMatchers("/incentivos/perfil-donante", "/incentivos/donantes/{id:[0-9]+}").hasAnyRole("DONANTE", "ADMIN")
-                        .requestMatchers("/donaciones", "/donaciones/segmentadas").hasAnyRole("DONANTE", "ADMIN")
-                        .requestMatchers("/entidadesBeneficiarias").hasAnyRole("DONANTE", "ENTIDAD", "ADMIN")
-                        .requestMatchers("/donantes/**", "/donaciones/**",
-                        "/asignaciones/nueva", "/asignaciones/agregar-segmentada", "/logistica/**", "/incentivos/**", "/rankings/**").hasRole("ADMIN")
-                        .requestMatchers("/entidadesBeneficiarias/**", "/necesidades/**", "/asignaciones").hasRole("ENTIDAD")
+                        .requestMatchers("/logistica/ruta", "/logistica/ruta/iniciar").hasRole("CHOFER")
+                        .requestMatchers("/donaciones/nueva", "/donaciones/vencida", "/asignaciones/nueva", "/asignaciones/agregar-segmentada", "/donantes/importador",
+                                "/logistica/**", "/incentivos/ranking-mensual").hasRole("ADMIN")
+                        .requestMatchers("/entidades").hasAnyRole("DONANTE", "ENTIDAD")
+                        .requestMatchers("/donantes/**", "/donaciones/**").hasRole("DONANTE")
+                        .requestMatchers("/entidades/**", "/necesidades/**", "/asignadas", "/rankings/**").hasRole("ENTIDAD")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exception -> exception
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             request.getSession().setAttribute("errorMsg", "No tenés permisos suficientes para acceder a ese recurso.");
-                            response.sendRedirect("/");
+                            response.sendRedirect("/donaciones/home");
                         })
                 )
                 .oauth2Login(oauth2 -> oauth2

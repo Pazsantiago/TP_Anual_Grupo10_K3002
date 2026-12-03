@@ -12,34 +12,59 @@
 
     <div th:replace="~{fragments/molecules :: mensajes}"></div>
 
-    <section class="card form form--wide mb-4">
+    <!-- Formulario de Filtros Dinámicos vía GraphQL -->
+    <form method="get" th:action="@{/donaciones/segmentadas}" class="card form form--wide mb-4">
+        <input type="hidden" name="idDonante" th:value="${idDonanteSeleccionado}" th:if="${idDonanteSeleccionado != null}">
+
         <div class="field-row">
+            <!-- Filtro Estado -->
             <div class="field">
                 <label class="field__label" for="filterEstado">Filtrar por Estado:</label>
-                <select id="filterEstado" class="field__control" onchange="filtrarTabla()">
+                <select id="filterEstado" name="estado" class="field__control">
                     <option value="">-- Todos los Estados --</option>
-                    <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"></option>
+                    <option th:each="e : ${estados}"
+                            th:value="${e}"
+                            th:text="${e}"
+                            th:selected="${e == estadoSeleccionado}">
+                    </option>
                 </select>
             </div>
 
+            <!-- Filtro Categoría -->
             <div class="field">
                 <label class="field__label" for="filterCategoria">Filtrar por Categoría:</label>
-                <select id="filterCategoria" class="field__control" onchange="filtrarTabla()">
+                <select id="filterCategoria" name="categoria" class="field__control">
                     <option value="">-- Todas las Categorías --</option>
-                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c}"></option>
+                    <option th:each="c : ${categorias}"
+                            th:value="${c}"
+                            th:text="${c}"
+                            th:selected="${c == categoriaSeleccionada}">
+                    </option>
                 </select>
             </div>
 
+            <!-- Filtro Subcategoría -->
             <div class="field">
                 <label class="field__label" for="filterSubcategoria">Filtrar por Subcategoría:</label>
-                <select id="filterSubcategoria" class="field__control" onchange="filtrarTabla()">
+                <select id="filterSubcategoria" name="subcategoria" class="field__control">
                     <option value="">-- Todas las Subcategorías --</option>
-                    <option th:each="sub : ${subcategorias}" th:value="${sub}" th:text="${sub}"></option>
+                    <option th:each="sub : ${subcategorias}"
+                            th:value="${sub}"
+                            th:text="${sub}"
+                            th:selected="${sub == subcategoriaSeleccionada}">
+                    </option>
                 </select>
             </div>
         </div>
-    </section>
 
+        <!-- Botones de Acción -->
+        <div class="cluster mt-3">
+            <button type="submit" class="btn">Filtrar (GraphQL)</button>
+            <a th:href="@{/donaciones/segmentadas(idDonante=${idDonanteSeleccionado})}" class="btn btn--secondary">Limpiar Filtros</a>
+        </div>
+    </form>
+
+    <!-- Tabla de Resultados -->
     <div class="table-wrap" role="region" aria-label="Tabla de Donaciones Segmentadas" tabindex="0">
         <table class="table" id="tablaSegmentadas">
             <thead>
@@ -53,14 +78,11 @@
             </tr>
             </thead>
             <tbody>
-            <tr th:each="s : ${segmentadas}"
-                th:data-estado="${s.estadoActual}"
-                th:data-categoria="${s.categoria}"
-                th:data-subcategoria="${s.subcategoria}">
+            <tr th:each="s : ${segmentadas}">
                 <td th:text="'#' + ${s.idSegmentada}">#1</td>
                 <td th:text="${s.categoria != null ? s.categoria : 'N/A'}">Alimentos</td>
                 <td th:text="${s.subcategoria != null ? s.subcategoria : 'N/A'}">Lácteos</td>
-                <td th:text="${s.cantidadActual} + ' / ' + ${s.cantidadOriginal} + ' ' + ${s.unidad}">10 / 10 UNIDADES</td>
+                <td th:text="${s.cantidadActual} + ' / ' + ${s.cantidadOriginal != null ? s.cantidadOriginal : s.cantidadActual} + ' ' + ${s.unidad}">10 / 10 UNIDADES</td>
                 <td>
                     <span th:replace="~{fragments/atoms :: badge-estado(${s.estadoActual})}"></span>
                 </td>
@@ -82,32 +104,6 @@
         </table>
     </div>
 </main>
-
-<script>
-    function filtrarTabla() {
-        const estado = document.getElementById('filterEstado').value.toLowerCase();
-        const cat = document.getElementById('filterCategoria').value.toLowerCase();
-        const sub = document.getElementById('filterSubcategoria').value.toLowerCase();
-
-        const filas = document.querySelectorAll('#tablaSegmentadas tbody tr');
-
-        filas.forEach(fila => {
-            const rowEstado = (fila.getAttribute('data-estado') || '').toLowerCase();
-            const rowCat = (fila.getAttribute('data-categoria') || '').toLowerCase();
-            const rowSub = (fila.getAttribute('data-subcategoria') || '').toLowerCase();
-
-            const matchEstado = !estado || rowEstado === estado;
-            const matchCat = !cat || rowCat === cat;
-            const matchSub = !sub || rowSub === sub;
-
-            if (matchEstado && matchCat && matchSub) {
-                fila.style.display = '';
-            } else {
-                fila.style.display = 'none';
-            }
-        });
-    }
-</script>
 
 <footer th:replace="~{fragments/organisms :: pie}"></footer>
 </body>
