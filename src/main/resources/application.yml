@@ -13,7 +13,7 @@ spring:
     graphql:
       schema:
         printer:
-          enabled= true
+          enabled: true
 
   jpa:
     hibernate:
@@ -44,7 +44,7 @@ keycloak:
 management:
   endpoints:
     web:
-      base-path: /management
+      base-path: /actuator
       exposure:
         include: "health,info,prometheus"
   endpoint:
