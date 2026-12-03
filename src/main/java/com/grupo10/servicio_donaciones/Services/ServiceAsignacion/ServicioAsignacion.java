@@ -7,6 +7,7 @@ import com.grupo10.servicio_donaciones.donaciones.dominio.algoritmosAsignacion.R
 import com.grupo10.servicio_donaciones.donaciones.dominio.algoritmosAsignacion.SegmentadaRankings;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Data
@@ -32,6 +34,7 @@ public class ServicioAsignacion {
     @Transactional
     @Scheduled(cron = "${horario-baja-carga.cron}")
     public String generarRanking() {
+        log.info("Iniciando proceso de generación de rankings de asignación...");
         if (!this.rankings.isEmpty()) {
             this.rankings.clear();
         }
@@ -42,17 +45,19 @@ public class ServicioAsignacion {
             });
             rankings.add(new SegmentadaRankings(donacionSegmentada, rankAux));
         });
+        log.info("Rankings de asignación creados exitosamente. Total asignaciones procesadas: {}", rankings.size());
         return "Rankings creados exitosamente";
     }
 
-
     public List<RankingEntidadBeneficiaria> filtrarEntidades(Long idDonacion) {
+        log.info("Filtrando entidades en los rankings para la donación ID: {}", idDonacion);
         Optional<SegmentadaRankings> segmentadaRankings = rankings.stream().filter(r -> r.getSegmentada().getId().equals(idDonacion))
                 .findFirst();
         if (segmentadaRankings.isEmpty()) {
+            log.info("No se encontraron rankings para la donación ID: {}", idDonacion);
             return List.of();
         }
-        return Optional.of(segmentadaRankings.get().getRankings()
+        var result = Optional.of(segmentadaRankings.get().getRankings()
                         .stream().filter(ranking ->
                                 segmentadaRankings.get().getRankings().stream().anyMatch(otroRanking ->
                                         !otroRanking.getAlgoritmoUsado().equals(ranking.getAlgoritmoUsado()) &&
@@ -61,40 +66,7 @@ public class ServicioAsignacion {
                         ).toList())
                 .filter(rankings -> !rankings.isEmpty())
                 .orElseGet(() -> segmentadaRankings.get().getRankings());
+        log.info("Filtrado de entidades completado para la donación ID: {}", idDonacion);
+        return result;
     }
-
-//    public List<RankingEntidadBeneficiaria> mostrarInformacion(DonacionSegmentada donacion) {
-//        List<EntidadBeneficiaria> entidades = repositorioEntidades.getEntidadBeneficiarias();
-//
-//        List<List<RankingEntidadBeneficiaria>> resultadosPorAlgoritmo = algoritmos.stream()
-//                .map(algoritmo -> algoritmo.rankear(entidades, donacion))
-//                .toList();
-//
-//        Set<EntidadBeneficiaria> interseccion = null;
-//        for (List<RankingEntidadBeneficiaria> resultado : resultadosPorAlgoritmo) {
-//            Set<EntidadBeneficiaria> entidadesDeEsteAlgoritmo = resultado.stream()
-//                    .map(RankingEntidadBeneficiaria::getEntidad)
-//                    .collect(Collectors.toSet());
-//
-//            if (interseccion == null) {
-//                interseccion = entidadesDeEsteAlgoritmo;
-//            } else {
-//                interseccion.retainAll(entidadesDeEsteAlgoritmo);
-//            }
-//        }
-//
-//        Set<EntidadBeneficiaria> finalInterseccion = interseccion;
-//        List<RankingEntidadBeneficiaria> coincidencias = resultadosPorAlgoritmo.stream()
-//                .flatMap(List::stream)
-//                .filter(r -> finalInterseccion.contains(r.getEntidad()))
-//                .toList();
-//
-//        List<RankingEntidadBeneficiaria> resultadoFinal = !coincidencias.isEmpty()
-//                ? coincidencias
-//                : resultadosPorAlgoritmo.stream().flatMap(List::stream).toList();
-//
-//        return new ArrayList<>(resultadoFinal);
-//    }
-
 }
-

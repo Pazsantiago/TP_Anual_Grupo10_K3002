@@ -1,0 +1,233 @@
+type Query {
+    donantes(
+        id: ID
+        documento: String
+        nombreORazonSocial: String
+    ): [Donante]
+    donantePorId(id: ID!): Donante
+
+    donaciones(
+        idDonante: ID
+        categoriaNombre: String
+        subcategoriaNombre: String
+        estado: TipoEstadoDonacion
+    ): [Donacion]
+
+    donacionesSegmentadas(
+        idDonante: ID
+        categoriaNombre: String
+        subcategoriaNombre: String
+        estado: TipoEstadoDonacion
+    ): [DonacionSegmentada]
+
+    donacionPorId(id: ID!): Donacion
+
+    entidadesBeneficiarias(
+        id: ID
+        razonSocial: String
+        direccion: String
+    ): [EntidadBeneficiaria]
+    entidadBeneficiariaPorId(id: ID!): EntidadBeneficiaria
+
+    necesidades(
+        idEntidad: ID
+        categoriaNombre: String
+        subcategoriaNombre: String
+        estaSatisfecha: Boolean
+    ): [Necesidad]
+    necesidadPorId(id: ID!): Necesidad
+
+    categorias: [Categoria]
+}
+
+type Donante {
+    id: ID!
+    persona: Persona
+    mediosDeContacto: [MedioContacto]
+    ultimaInteraccion: String
+    donaciones: [Donacion]
+}
+
+type Persona {
+    id: ID!
+    documento: Documento
+    direccion: Direccion
+    # Campos específicos según si es humana o jurídica
+    nombre: String
+    edad: Int
+    genero: Genero
+    razonSocial: String
+    tipoJuridica: TipoPersonaJuridica
+    rubro: String
+}
+
+type Documento {
+    id: ID!
+    tipoDocumento: String
+    documento: String
+}
+
+type Direccion {
+    id: ID!
+    calle: String
+    altura: Int
+    localidad: String
+    codigoPostal: String
+}
+
+type MedioContacto {
+    id: ID!
+    tipo: MedioNotificacion!
+    correoElectronico: String
+    telefono: String
+    esPredeterminado: Boolean
+}
+
+# 2. DOMINIO DONACIÓN
+type Donacion {
+    id: ID!
+    descripcionGeneral: String
+    fechaRegistro: String
+    donante: Donante
+    bienesDeEntrada: [Bien]
+    donacionesSegmentadas: [DonacionSegmentada]
+}
+
+type DonacionSegmentada {
+    id: ID!
+    bien: Bien
+    subcategoria: Subcategoria
+    estadoActual: EstadoDonacion
+    donacionEstadosHistorico: [EstadoDonacion]
+    bienesAsignados: [BienAsignado]
+    donacionInicial: Donacion
+}
+
+type DonacionAsignada {
+    id: ID!
+    fechaHora: String
+    necesidadResuelta: Necesidad
+    donacionesSegmentadas: [DonacionSegmentada]
+    asignacionCompleta: AsignacionCompleta
+}
+
+type AsignacionCompleta {
+    id: ID!
+    nroComprobante: Int
+    idCamionAsignado: ID
+    fecha: String
+}
+
+type Bien {
+    id: ID!
+    descripcion: String
+    subcategoria: Subcategoria
+    unidad: UnidadMedida
+    cantidadOriginal: Int
+    cantidadActual: Int
+    foto: String
+    # Si es perecedero
+    fechaVencimiento: String
+}
+
+type BienAsignado {
+    id: ID!
+    cantidadEntregada: Int
+    idNecesidadAsignada: ID
+}
+
+type EstadoDonacion {
+    id: ID!
+    tipoEstado: TipoEstadoDonacion!
+    justificacion: String
+    esHistorico: Boolean
+}
+
+type Categoria {
+    id: ID!
+    nombre: String
+    tipo: TipoCategoria
+    subcategorias: [Subcategoria]
+}
+
+type Subcategoria {
+    id: ID!
+    nombre: String
+    categoria: Categoria
+}
+
+type EntidadBeneficiaria {
+    id: ID!
+    razonSocial: String
+    telefono: String
+    correoRepresentante: String
+    direccion: String
+    necesidades: [Necesidad]
+}
+
+
+type Necesidad {
+    id: ID!
+    descripcion: String
+    subcategoria: Subcategoria
+    cantidadObjetivo: Int
+    cantidadRecibida: Int
+    estaSatisfechaConDonacion: Boolean
+    satisfechaEn: String
+    entidadBeneficiaria: EntidadBeneficiaria
+    # Atributos de Necesidad Recurrente si aplica
+    periodo: Periodo
+    cantidadRecibidaEnPeriodo: Int
+}
+
+type Periodo {
+    id: ID!
+    periodoDias: Int
+    inicioPeriodo: String
+}
+
+enum TipoEstadoDonacion {
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+}
+
+enum UnidadMedida {
+    KILOS
+    LITROS
+    UNIDADES
+    PAQUETES
+}
+
+enum TipoCategoria {
+    ALIMENTO
+    ROPA
+    MEDICAMENTO
+    EQUIPAMIENTO
+    OTRO
+}
+
+enum Genero {
+    MASCULINO
+    FEMENINO
+    NO_BINARIO
+    PREFIERO_NO_DECIR
+}
+
+enum TipoPersonaJuridica {
+    ONG
+    EMPRESA
+    INSTITUCION_EDUCATIVA
+    GUBERNAMENTAL
+    OTRO
+}
+
+enum MedioNotificacion {
+    EMAIL
+    SMS
+    WHATSAPP
+}

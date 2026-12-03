@@ -18,6 +18,7 @@ import com.grupo10.servicio_donaciones.donaciones.mensajes.TipoEvento;
 import com.grupo10.servicio_donaciones.excepciones.DonacionVencidaException;
 import com.grupo10.servicio_donaciones.repositorios.RepoDonacionesAsignadas;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ import org.springframework.web.client.RestClient;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -41,7 +43,6 @@ public class ServicioDonacionAsignada {
     private final Comunicador comunicador;
     @Value("${diasTolerablesDeVencimiento}")
     private Integer diasTolerablesDeVencimiento;
-
 
     public void notificarMensajes(List<Long> donantesID, Long idEntidad, TipoEvento tipoEvento) {
         donantesID.forEach(id -> {
@@ -67,7 +68,9 @@ public class ServicioDonacionAsignada {
 
     @Transactional
     public String comenzarRuta(MensajeInicioDeRuta mensajeInicioDeRuta) {
+        log.info("Conectando a la BD para buscar asignación ID: {}", mensajeInicioDeRuta.getIdAsignada());
         DonacionAsignada donacionAsignada = repoDonacionesAsignadas.findById(mensajeInicioDeRuta.getIdAsignada()).orElse(null);
+        log.info("Asignación recuperada de la BD. Actualizando estado a EN_TRASLADO...");
         donacionAsignada.getDonacionesSegmentadas().forEach(s -> {
             s.cambiarEstadoActual(new EstadoDonacion(TipoEstadoDonacion.EN_TRASLADO, null, s));
         });
@@ -79,7 +82,9 @@ public class ServicioDonacionAsignada {
 
     @Transactional
     public String entregaConfirmada(MensajeConfirmacionEntrega mensajeConfirmacionEntrega) {
+        log.info("Conectando a la BD para buscar asignación ID: {}", mensajeConfirmacionEntrega.getIdAsignada());
         DonacionAsignada donacionAsignada = repoDonacionesAsignadas.findById(mensajeConfirmacionEntrega.getIdAsignada()).orElse(null);
+        log.info("Asignación recuperada de la BD. Actualizando estado a ENTREGADA...");
         donacionAsignada.setAsignacionCompleta(new AsignacionCompleta(mensajeConfirmacionEntrega.getNroComprobante(), mensajeConfirmacionEntrega.getIdCamionAsignado())
         );
         donacionAsignada.getDonacionesSegmentadas().forEach(s -> {
@@ -95,14 +100,18 @@ public class ServicioDonacionAsignada {
 
     @Transactional
     public String entregaFallida(MensajeEntregaFallida mensajeEntregaFallida) {
+        log.info("Conectando a la BD para buscar asignación ID: {}", mensajeEntregaFallida.getIdAsignada());
         DonacionAsignada donacionAsignada = repoDonacionesAsignadas.findById(mensajeEntregaFallida.getIdAsignada()).orElse(null);
+        log.info("Asignación recuperada de la BD. Actualizando estado a ENTREGA_FALLIDA...");
         donacionAsignada.getDonacionesSegmentadas().forEach(s -> {
             s.cambiarEstadoActual(new EstadoDonacion(TipoEstadoDonacion.ENTREGA_FALLIDA, mensajeEntregaFallida.getJustificacion(), s));
         });
         if (!mensajeEntregaFallida.getSePuedeReplanificar()) {
+            log.info("Entrega no replanificable. Reasignando bienes y conectando a la BD para eliminar la asignación ID: {}", donacionAsignada.getId());
             reasignarBienesADonaciones(donacionAsignada);
             donacionAsignada.desvincularSegmentadas();
             repoDonacionesAsignadas.deleteById(donacionAsignada.getId());
+            log.info("Asignación eliminada de la BD exitosamente.");
         }
 
         notificarMensajes(donacionAsignada.getDonacionesSegmentadas().stream().map(s -> s.getDonacionInicial().getDonante().getId()).toList(),
@@ -125,6 +134,7 @@ public class ServicioDonacionAsignada {
 
     @Transactional
     public DonacionAsignada agregarDonacionADonacionAsignadaIncompleta(Long idDonacionAsignada, Long idDonacionSegmentada) {
+        log.info("Conectando a la BD para buscar la asignación ID: {}", idDonacionAsignada);
         DonacionAsignada donacionAsignada = repoDonacionesAsignadas.findById(idDonacionAsignada).orElse(null);
         DonacionSegmentada donacionSegmentada = servicioDonacion.obtenerDonacionSegmentada(idDonacionSegmentada);
         if (donacionSegmentada.estaVencida(diasTolerablesDeVencimiento)) {
@@ -156,13 +166,10 @@ public class ServicioDonacionAsignada {
                 entidad.getTelefono(),
                 MedioNotificacion.EMAIL,
                 TipoEvento.DONACION_ASIGNADA_ENTIDAD, restClientMensajes);
-
     }
 
     @Transactional
     public DonacionAsignada asignarDonacionAEntidadConNecesidad(Long idDonacionSegmentada, Long idEntidad, Long idNecesidad) {
-        // Se utiliza el repo de donaciones ya que son estas las que cambian
-        // y NO el donante especificamente, las donaciones se actualizan por medio de su repo con sus metodos encapsulados
         DonacionSegmentada donacionSegmentada = servicioDonacion.obtenerDonacionSegmentada(idDonacionSegmentada);
         if (donacionSegmentada.estaVencida(diasTolerablesDeVencimiento)) {
             throw new DonacionVencidaException("Esta vencida, como minimo debe tener " + diasTolerablesDeVencimiento + " dias de no vencimiento");
@@ -181,8 +188,9 @@ public class ServicioDonacionAsignada {
         donacionSegmentada.cambiarEstadoActual(new EstadoDonacion(TipoEstadoDonacion.ASIGNACION_REALIZADA, null, donacionSegmentada));
 
         DonacionAsignada donacionFinal = new DonacionAsignada(List.of(donacionSegmentada), necesidad);
+        log.info("Conectando a la BD para guardar la nueva asignación de donación...");
         repoDonacionesAsignadas.save(donacionFinal);
-
+        log.info("Asignación de donación guardada con éxito en la BD.");
 
         Donante donante = donacionSegmentada.getDonacionInicial().getDonante();
         comunicarAsignacionDeDonaciones(donante, entidad);
@@ -191,5 +199,4 @@ public class ServicioDonacionAsignada {
         }
         return donacionFinal;
     }
-
 }

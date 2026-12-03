@@ -7,12 +7,14 @@ import com.grupo10.servicio_donaciones.dtos.request.DonacionRequestDTO;
 import com.grupo10.servicio_donaciones.dtos.request.EstadoDonacionRequestDTO;
 import com.grupo10.servicio_donaciones.mapper.DTOSMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/donantes/{idDonante}/donaciones")
 @RequiredArgsConstructor
@@ -25,12 +27,14 @@ public class CDonacion {
     @GetMapping("")
     public ResponseEntity<?> getAllDonaciones(@PathVariable Long idDonante) {
         try {
-            return ResponseEntity.ok(
-                    servicioDonacion.getAllDonaciones(idDonante).stream()
-                            .map(mapper::deDominioAResponse)
-                            .toList()
-            );
+            log.info("Iniciando obtención de todas las donaciones para el donante ID: {}", idDonante);
+            var result = servicioDonacion.getAllDonaciones(idDonante).stream()
+                    .map(mapper::deDominioAResponse)
+                    .toList();
+            log.info("Donaciones obtenidas con éxito para el donante ID: {}", idDonante);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener donaciones del donante ID {}: {}", idDonante, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -39,8 +43,12 @@ public class CDonacion {
     @GetMapping("/{idDonacion}")
     public ResponseEntity<?> getDonacionById(@PathVariable Long idDonacion) {
         try {
-            return ResponseEntity.ok(mapper.deDominioAResponse(servicioDonacion.getDonacionById(idDonacion)));
+            log.info("Iniciando búsqueda de donación con ID: {}", idDonacion);
+            var result = mapper.deDominioAResponse(servicioDonacion.getDonacionById(idDonacion));
+            log.info("Donación con ID {} obtenida con éxito.", idDonacion);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener donación ID {}: {}", idDonacion, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -50,8 +58,12 @@ public class CDonacion {
     public ResponseEntity<?> obtenerDonacionesSegmentadasPorIdDonante(
             @PathVariable Long idDonante) {
         try {
-            return ResponseEntity.ok(servicioDonacion.obtenerDonacionesSegmentadas(idDonante).stream().map(mapper::deDominioAResponse).collect(Collectors.toList()));
+            log.info("Iniciando consulta de donaciones segmentadas para el donante ID: {}", idDonante);
+            var result = servicioDonacion.obtenerDonacionesSegmentadas(idDonante).stream().map(mapper::deDominioAResponse).collect(Collectors.toList());
+            log.info("Donaciones segmentadas obtenidas con éxito para el donante ID: {}", idDonante);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener donaciones segmentadas para donante ID {}: {}", idDonante, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -62,8 +74,12 @@ public class CDonacion {
             @PathVariable Long idDonante,
             @RequestParam(value = "estadoDonacion") TipoEstadoDonacion estadoDonacion) {
         try {
-            return ResponseEntity.ok(servicioDonacion.obtenerDonacionesSegmentadasPorEstado(idDonante, estadoDonacion));
+            log.info("Iniciando consulta de donaciones segmentadas por estado {} para donante ID: {}", estadoDonacion, idDonante);
+            var result = servicioDonacion.obtenerDonacionesSegmentadasPorEstado(idDonante, estadoDonacion);
+            log.info("Donaciones segmentadas por estado obtenidas con éxito.");
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener donaciones segmentadas por estado: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -74,8 +90,12 @@ public class CDonacion {
             @PathVariable Long idDonante,
             @RequestParam(value = "subcategoria") String subcategoria) {
         try {
-            return ResponseEntity.ok(servicioDonacion.obtenerDonacionesSegmentadasPorSubcategoria(idDonante, subcategoria));
+            log.info("Iniciando consulta de donaciones segmentadas por subcategoría '{}' para donante ID: {}", subcategoria, idDonante);
+            var result = servicioDonacion.obtenerDonacionesSegmentadasPorSubcategoria(idDonante, subcategoria);
+            log.info("Donaciones segmentadas por subcategoría obtenidas con éxito.");
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener donaciones segmentadas por subcategoría: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -86,8 +106,12 @@ public class CDonacion {
             @PathVariable Long idDonante,
             @PathVariable Long idCategoria) {
         try {
-            return ResponseEntity.ok(servicioDonacion.obtenerDonacionesSegmentadasPorCategoria(idDonante, idCategoria));
+            log.info("Iniciando consulta de donaciones segmentadas por categoría ID {} para donante ID: {}", idCategoria, idDonante);
+            var result = servicioDonacion.obtenerDonacionesSegmentadasPorCategoria(idDonante, idCategoria);
+            log.info("Donaciones segmentadas por categoría obtenidas con éxito.");
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener donaciones segmentadas por categoría: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -99,8 +123,12 @@ public class CDonacion {
             @PathVariable Long idDonacion,
             @PathVariable Long idSegmentada) {
         try {
-            return ResponseEntity.ok(servicioDonacion.obtenerDonacionSegmentada(idSegmentada));
+            log.info("Iniciando búsqueda de donación segmentada ID {} para donante ID: {}", idSegmentada, idDonante);
+            var result = servicioDonacion.obtenerDonacionSegmentada(idSegmentada);
+            log.info("Donación segmentada ID {} obtenida con éxito.", idSegmentada);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener donación segmentada ID {}: {}", idSegmentada, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -111,10 +139,14 @@ public class CDonacion {
             @RequestBody DonacionRequestDTO dto,
             @PathVariable Long idDonante) {
         try {
+            log.info("Iniciando creación de nueva donación para el donante ID: {}", idDonante);
             Donacion donacion = mapper.deDTORequestADominio(dto);
             Donacion creada = servicioDonacion.createDonacion(donacion, idDonante);
-            return ResponseEntity.ok(mapper.deDominioAResponse(creada));
+            var result = mapper.deDominioAResponse(creada);
+            log.info("Donación creada exitosamente para el donante ID: {}", idDonante);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al crear donación para el donante ID {}: {}", idDonante, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -125,10 +157,14 @@ public class CDonacion {
             @RequestBody DonacionRequestDTO dto,
             @PathVariable Long idDonacion) {
         try {
+            log.info("Iniciando actualización de la donación ID: {}", idDonacion);
             Donacion donacion = mapper.deDTORequestADominio(dto);
             Donacion actualizada = servicioDonacion.updateDonacion(idDonacion, donacion);
-            return ResponseEntity.ok(mapper.deDominioAResponse(actualizada));
+            var result = mapper.deDominioAResponse(actualizada);
+            log.info("Donación ID {} actualizada exitosamente.", idDonacion);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al actualizar donación ID {}: {}", idDonacion, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -139,8 +175,12 @@ public class CDonacion {
             @PathVariable Long idDonante,
             @PathVariable Long idDonacion) {
         try {
-            return ResponseEntity.ok(servicioDonacion.deleteDonacion(idDonacion));
+            log.info("Iniciando eliminación de la donación ID: {} para el donante ID: {}", idDonacion, idDonante);
+            var result = servicioDonacion.deleteDonacion(idDonacion);
+            log.info("Donación ID {} eliminada exitosamente.", idDonacion);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al eliminar donación ID {}: {}", idDonacion, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -152,11 +192,13 @@ public class CDonacion {
             @PathVariable Long idSegmentada,
             @RequestBody EstadoDonacionRequestDTO dto) {
         try {
-            return ResponseEntity.ok(servicioDonacion.actualizarDonacionAVencida(idDonacion, idSegmentada, mapper.deDTORequestADominio(dto)));
+            log.info("Iniciando actualización a vencida de la donación segmentada ID {} (donación ID {})", idSegmentada, idDonacion);
+            var result = servicioDonacion.actualizarDonacionAVencida(idDonacion, idSegmentada, mapper.deDTORequestADominio(dto));
+            log.info("Donación segmentada ID {} marcada como vencida exitosamente.", idSegmentada);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al actualizar donación segmentada ID {} a vencida: {}", idSegmentada, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
-
-
 }

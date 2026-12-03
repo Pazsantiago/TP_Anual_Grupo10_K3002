@@ -5,10 +5,12 @@ import com.grupo10.servicio_donaciones.donaciones.dominio.necesidad.Necesidad;
 import com.grupo10.servicio_donaciones.dtos.request.NecesidadRequestDTO;
 import com.grupo10.servicio_donaciones.mapper.DTOSMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/entidadesBeneficiarias/{idEntidad}/necesidades")
 @RequiredArgsConstructor
@@ -21,12 +23,14 @@ public class CNecesidades {
     @GetMapping("")
     public ResponseEntity<?> getAllNecesidades(@PathVariable Long idEntidad) {
         try {
-            return ResponseEntity.ok(
-                    servicioNecesidades.getAllNecesidades(idEntidad).stream()
-                            .map(mapper::deDominioAResponse)
-                            .toList()
-            );
+            log.info("Iniciando consulta de todas las necesidades de la entidad ID: {}", idEntidad);
+            var result = servicioNecesidades.getAllNecesidades(idEntidad).stream()
+                    .map(mapper::deDominioAResponse)
+                    .toList();
+            log.info("Necesidades de la entidad ID {} obtenidas con éxito.", idEntidad);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener necesidades de la entidad ID {}: {}", idEntidad, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -37,8 +41,12 @@ public class CNecesidades {
             @PathVariable Long idEntidad,
             @PathVariable Long idNecesidad) {
         try {
-            return ResponseEntity.ok(mapper.deDominioAResponse(servicioNecesidades.getNecesidadById(idNecesidad)));
+            log.info("Iniciando búsqueda de necesidad ID {} para la entidad ID: {}", idNecesidad, idEntidad);
+            var result = mapper.deDominioAResponse(servicioNecesidades.getNecesidadById(idNecesidad));
+            log.info("Necesidad ID {} obtenida con éxito.", idNecesidad);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al obtener necesidad ID {}: {}", idNecesidad, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -49,10 +57,14 @@ public class CNecesidades {
             @PathVariable Long idEntidad,
             @RequestBody NecesidadRequestDTO dto) {
         try {
+            log.info("Iniciando creación de nueva necesidad para la entidad ID: {}", idEntidad);
             Necesidad necesidad = mapper.deDTORequestADominio(dto);
             Necesidad creada = servicioNecesidades.createNecesidad(idEntidad, necesidad);
-            return ResponseEntity.ok(mapper.deDominioAResponse(creada));
+            var result = mapper.deDominioAResponse(creada);
+            log.info("Nueva necesidad creada exitosamente para la entidad ID: {}", idEntidad);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al crear necesidad para la entidad ID {}: {}", idEntidad, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -64,10 +76,14 @@ public class CNecesidades {
             @PathVariable Long idNecesidad,
             @RequestBody NecesidadRequestDTO dto) {
         try {
+            log.info("Iniciando actualización de la necesidad ID {} para la entidad ID: {}", idNecesidad, idEntidad);
             Necesidad necesidad = mapper.deDTORequestADominio(dto);
             Necesidad actualizada = servicioNecesidades.updateNecesidad(idNecesidad, necesidad);
-            return ResponseEntity.ok(mapper.deDominioAResponse(actualizada));
+            var result = mapper.deDominioAResponse(actualizada);
+            log.info("Necesidad ID {} actualizada exitosamente.", idNecesidad);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al actualizar necesidad ID {}: {}", idNecesidad, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
@@ -78,8 +94,12 @@ public class CNecesidades {
             @PathVariable Long idEntidad,
             @PathVariable Long idNecesidad) {
         try {
-            return ResponseEntity.ok(servicioNecesidades.deleteNecesidad(idNecesidad));
+            log.info("Iniciando eliminación de la necesidad ID {} de la entidad ID: {}", idNecesidad, idEntidad);
+            var result = servicioNecesidades.deleteNecesidad(idNecesidad);
+            log.info("Necesidad ID {} eliminada exitosamente.", idNecesidad);
+            return ResponseEntity.ok(result);
         } catch (Exception e) {
+            log.error("Error al eliminar necesidad ID {}: {}", idNecesidad, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }

@@ -1,5 +1,6 @@
 package com.grupo10.servicio_donaciones.configuration;
 
+import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,7 +16,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/error", "/actuator/health").permitAll()
+                                .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
+                                .requestMatchers("/error", "/graphql", "/graphiql", "/graphql/**", "/graphiql/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/donantes", "/api/entidadesBeneficiarias").permitAll()
                                 .anyRequest().authenticated() // Exige token para cualquier endpoint
                         // .anyRequest().permitAll() // Permite todas las peticiones sin autenticar
