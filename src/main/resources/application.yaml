@@ -6,11 +6,11 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:${conexiones.auth-url}/realms/donatrack}
-          
+
 management:
   endpoints:
     web:
-      base-path: /management
+      base-path: /actuator
       exposure:
         include: "health,info,prometheus"
   endpoint:
