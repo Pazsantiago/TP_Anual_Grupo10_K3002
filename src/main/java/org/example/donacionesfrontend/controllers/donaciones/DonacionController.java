@@ -57,7 +57,7 @@ public class DonacionController {
         return "donaciones/formulario";
     }
 
-    @PostMapping
+    @PostMapping("/nueva")
     public String guardar(
             @RequestParam("idDonante") Long idDonante,
             @ModelAttribute("donacion") DonacionRequestDTO donacionDTO,

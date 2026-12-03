@@ -22,33 +22,20 @@ public class DonacionSegmentadaController {
     private final DonacionService donacionService;
 
     @GetMapping("/segmentadas")
-    public String listarSegmentadas(@RequestParam(value = "idDonante", required = false) Long idDonante, Model model) {
+    public String listarSegmentadas(
+            @RequestParam(value = "idDonante", required = false) Long idDonante,
+            @RequestParam(value = "categoria", required = false) String categoria,
+            @RequestParam(value = "subcategoria", required = false) String subcategoria,
+            @RequestParam(value = "estado", required = false) String estado,
+            Model model) {
 
-
-        List<DonacionSegmentadaResponseDTO> segmentadas = donacionService.getSegmentadasByDonante(idDonante);
+        List<DonacionSegmentadaResponseDTO> segmentadas = donacionService.getSegmentadasGraphQL(idDonante, categoria, subcategoria, estado);
         model.addAttribute("segmentadas", segmentadas);
 
-        List<String> estadosPresentes = segmentadas.stream()
-                .map(DonacionSegmentadaResponseDTO::getEstadoActual)
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
-
-        List<String> categoriasPresentes = segmentadas.stream()
-                .map(DonacionSegmentadaResponseDTO::getCategoria)
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
-
-        List<String> subcategoriasPresentes = segmentadas.stream()
-                .map(DonacionSegmentadaResponseDTO::getSubcategoria)
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
-
-        model.addAttribute("estados", estadosPresentes);
-        model.addAttribute("categorias", categoriasPresentes);
-        model.addAttribute("subcategorias", subcategoriasPresentes);
+        model.addAttribute("categoriaSel", categoria);
+        model.addAttribute("subcategoriaSel", subcategoria);
+        model.addAttribute("estadoSel", estado);
+        model.addAttribute("idDonante", idDonante);
 
         return "donaciones/segmentadas";
     }

@@ -5,106 +5,40 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <h2 class="mb-4">Mis Donaciones Segmentadas</h2>
+<form th:action="@{/donaciones/segmentadas}" method="get" class="card card-body bg-light mb-4">
+    <h5 class="card-title text-secondary mb-3">Filtrar Donaciones (GraphQL)</h5>
+    <input type="hidden" name="idDonante" th:value="${idDonante}" th:if="${idDonante != null}">
 
-<!-- Panel de Filtros -->
-<div class="card card-body bg-light mb-4">
-    <h5 class="card-title text-secondary mb-3">Filtrar Donaciones</h5>
     <div class="row g-3">
-        <!-- Filtro Estado -->
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label fw-bold">Estado:</label>
-            <select id="filtroEstado" class="form-select" onchange="aplicarFiltros()">
+            <select name="estado" class="form-select">
                 <option value="">-- Todos los estados --</option>
-                <option th:each="e : ${estados}" th:value="${e}" th:text="${e}"></option>
+                <option value="EN_DEPOSITO" th:selected="${estadoSel == 'EN_DEPOSITO'}">EN DEPOSITO</option>
+                <option value="ASIGNACION_REALIZADA" th:selected="${estadoSel == 'ASIGNACION_REALIZADA'}">ASIGNACION REALIZADA</option>
+                <option value="LISTA_PARA_ENTREGAR" th:selected="${estadoSel == 'LISTA_PARA_ENTREGAR'}">LISTA PARA ENTREGAR</option>
+                <option value="EN_TRASLADO" th:selected="${estadoSel == 'EN_TRASLADO'}">EN TRASLADO</option>
+                <option value="ENTREGADA" th:selected="${estadoSel == 'ENTREGADA'}">ENTREGADA</option>
+                <option value="VENCIDA" th:selected="${estadoSel == 'VENCIDA'}">VENCIDA</option>
             </select>
         </div>
 
-        <!-- Filtro Categoría -->
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label fw-bold">Categoría:</label>
-            <select id="filtroCategoria" class="form-select" onchange="aplicarFiltros()">
-                <option value="">-- Todas las categorías --</option>
-                <option th:each="c : ${categorias}" th:value="${c}" th:text="${c}"></option>
-            </select>
+            <input type="text" name="categoria" class="form-control" placeholder="Ej: Alimentos" th:value="${categoriaSel}">
         </div>
 
-        <!-- Filtro Subcategoría -->
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label fw-bold">Subcategoría:</label>
-            <select id="filtroSubcategoria" class="form-select" onchange="aplicarFiltros()">
-                <option value="">-- Todas las subcategorías --</option>
-                <option th:each="sub : ${subcategorias}" th:value="${sub}" th:text="${sub}"></option>
-            </select>
+            <input type="text" name="subcategoria" class="form-control" placeholder="Ej: Secos" th:value="${subcategoriaSel}">
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+            <a th:href="@{/donaciones/segmentadas(idDonante=${idDonante})}" class="btn btn-outline-secondary">Limpiar</a>
         </div>
     </div>
-</div>
+</form>
 
-<!-- Tabla de Resultados -->
-<table class="table table-striped table-hover align-middle">
-    <thead class="table-dark">
-    <tr>
-        <th>ID Segmentada</th>
-        <th>Categoría</th>
-        <th>Subcategoría</th>
-        <th>Cantidad Actual</th>
-        <th>Unidad</th>
-        <th>Estado</th>
-    </tr>
-    </thead>
-    <tbody id="tablaSegmentadas">
-    <tr th:each="s : ${segmentadas}"
-        class="fila-segmentada"
-        th:data-estado="${s.estado}"
-        th:data-categoria="${s.categoriaNombre}"
-        th:data-subcategoria="${s.subcategoriaNombre}">
-
-        <td th:text="${s.idSegmentada}">10</td>
-        <td th:text="${s.categoriaNombre != null ? s.categoriaNombre : '-'}">Alimentos</td>
-        <td th:text="${s.subcategoriaNombre != null ? s.subcategoriaNombre : '-'}">Secos</td>
-        <td th:text="${s.cantidadActual}">50</td>
-        <td th:text="${s.unidad}">KILOGRAMO</td>
-        <td>
-            <span class="badge bg-info text-dark" th:text="${s.estado}">DISPONIBLE</span>
-        </td>
-    </tr>
-    <tr id="sinResultados" style="display: none;">
-        <td colspan="6" class="text-center text-muted">No se encontraron donaciones con los filtros seleccionados.</td>
-    </tr>
-    <tr th:if="${segmentadas == null or #lists.isEmpty(segmentadas)}">
-        <td colspan="6" class="text-center text-muted">No hay donaciones segmentadas registradas.</td>
-    </tr>
-    </tbody>
-</table>
-
-<!-- Script de Filtrado Front-End -->
-<script>
-    function aplicarFiltros() {
-        const estadoSel = document.getElementById('filtroEstado').value.toLowerCase();
-        const catSel = document.getElementById('filtroCategoria').value.toLowerCase();
-        const subSel = document.getElementById('filtroSubcategoria').value.toLowerCase();
-
-        const filas = document.querySelectorAll('.fila-segmentada');
-        let contadorVisibles = 0;
-
-        filas.forEach(fila => {
-            const estadoFila = (fila.getAttribute('data-estado') || '').toLowerCase();
-            const catFila = (fila.getAttribute('data-categoria') || '').toLowerCase();
-            const subFila = (fila.getAttribute('data-subcategoria') || '').toLowerCase();
-
-            const coincideEstado = !estadoSel || estadoFila === estadoSel;
-            const coincideCat = !catSel || catFila === catSel;
-            const coincideSub = !subSel || subFila === subSel;
-
-            if (coincideEstado && coincideCat && coincideSub) {
-                fila.style.display = '';
-                contadorVisibles++;
-            } else {
-                fila.style.display = 'none';
-            }
-        });
-
-        document.getElementById('sinResultados').style.display = (contadorVisibles === 0 && filas.length > 0) ? '' : 'none';
-    }
-</script>
 </body>
 </html>

@@ -40,6 +40,15 @@ public class DonanteService {
                 .toBodilessEntity();
     }
 
+    public void createByAdmin(DonanteRequestDTO donante) {
+        restClient.post()
+                .uri("/api/donantes/admin")
+                .body(donante)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+
     public void delete(Long id) {
         restClient.delete()
                 .uri("/api/donantes/{id}", id)

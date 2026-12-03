@@ -32,6 +32,7 @@ keycloak:
     password: ${CLIENT_PASSWORD:admin}
   user:
     client-id: ${USER_CLIENT_ID:cliente-liviano}
+
 server:
   port: 8086
   forward-headers-strategy: framework

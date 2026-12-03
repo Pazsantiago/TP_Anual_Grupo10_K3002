@@ -62,16 +62,6 @@ public class EntidadController {
                     "ENTIDAD"
             );
 
-
-//            String accessToken = keycloakAdminService.obtenerTokenUsuario(email, password);
-//            session.setAttribute("jwtToken", accessToken);
-//            session.setAttribute("userEmail", email);
-//            session.setAttribute("userRol", "ROLE_ENTIDAD");
-            String rol = (session != null) ? session.getAttribute("userRol").toString() : null;
-            if("ADMIN".equals(rol) || "ROLE_ADMIN".equalsIgnoreCase(rol)){
-                redirectAttributes.addFlashAttribute("Exito", "El usuario ya ha sido creado");
-                return "redirect:/donaciones/home";
-            }
             return "redirect:/login";
 
         } catch (Exception e) {

@@ -69,6 +69,13 @@ public class DonanteController {
             RedirectAttributes redirectAttributes) {
         try {
 
+            Object rol = (session != null) ? session.getAttribute("userRol") : null;
+            if("ADMIN".equals(rol) || "ROLE_ADMIN".equals(rol)){
+                donanteService.createByAdmin(donanteDTO);
+                redirectAttributes.addFlashAttribute("Exito", "El usuario ya ha sido creado");
+                return "redirect:/panel";
+            }
+
             donanteService.create(donanteDTO);
 
             keycloakAdminService.crearUsuarioEnKeycloak(
@@ -77,16 +84,6 @@ public class DonanteController {
                     "DONANTE"
             );
 
-
-//            String accessToken = keycloakAdminService.obtenerTokenUsuario(email, password);
-//            session.setAttribute("jwtToken", accessToken);
-//            session.setAttribute("userEmail", email);
-//            session.setAttribute("userRol", "ROLE_DONANTE");
-            Object rol = (session != null) ? session.getAttribute("userRol") : null;
-            if("ADMIN".equals(rol) || "ROLE_ADMIN".equals(rol)){
-                redirectAttributes.addFlashAttribute("Exito", "El usuario ya ha sido creado");
-                return "redirect:/donaciones/home";
-            }
             return "redirect:/login";
         } catch (Exception e) {
             e.printStackTrace();

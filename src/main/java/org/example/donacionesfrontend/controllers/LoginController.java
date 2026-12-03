@@ -54,7 +54,6 @@ public class LoginController {
                         .orElse("ROLE_DONANTE");
                 session.setAttribute("idToken", usuarioLogueado.getIdToken().getTokenValue());
                 session.setAttribute("userRol", rol);
-
             }else{
                 return "redirect:/login";
             }
