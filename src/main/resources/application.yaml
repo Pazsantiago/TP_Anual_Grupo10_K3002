@@ -7,6 +7,23 @@ spring:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:${conexiones.auth-url}/realms/donatrack}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus, liveness, readiness
+  endpoint:
+    prometheus:
+      enabled: true
+    health:
+      show-details: always
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
 server:
   port: ${SERVER_PORT:8083}
 
