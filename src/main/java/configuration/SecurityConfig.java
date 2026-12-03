@@ -1,5 +1,6 @@
 package configuration;
 
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,7 +16,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/error", "/actuator/health").permitAll()
+                                .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
+                                .requestMatchers("/error").permitAll()
                                 .anyRequest().authenticated() // Exige token para cualquier endpoint
                         // .anyRequest().permitAll() // Permite todas las peticiones sin autenticar
                 )
