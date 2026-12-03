@@ -16,7 +16,6 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/actuator/**", "/management/**").permitAll()
                                 .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
                                 .requestMatchers("/error").permitAll()
                                 .anyRequest().authenticated() // Exige token para cualquier endpoint
