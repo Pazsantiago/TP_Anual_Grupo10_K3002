@@ -3,6 +3,7 @@ package org.example.coladenotificaciones.Services;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.example.coladenotificaciones.Repository.ColaDeMensajes;
 import org.example.coladenotificaciones.domain.NotificacionRequestDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -10,6 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Getter
@@ -20,6 +22,7 @@ public class MensajesService {
     private final RestClient restClientNotificaciones;
 
     public Integer guardarMensaje(NotificacionRequestDTO mensaje){
+        log.info("Guardando notificación");
         cola_de_mensajes.agregarMensaje(mensaje);
         return 200;
     }
@@ -45,8 +48,9 @@ public class MensajesService {
                         .body(mensajePorEnviar)
                         .retrieve()
                         .toBodilessEntity();
-
+                log.info("Mensaje enviado exitosamente");
             } catch (Exception ex) {
+                log.info("Ha ocurrido un error al enviar la notificación");
                 guardarMensaje(mensajePorEnviar);
                 break;
             }
