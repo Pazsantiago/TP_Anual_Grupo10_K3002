@@ -30,13 +30,13 @@ public class SecurityConfig {
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/error", "/login", "/logout", "/login/callback", "/inicio", "/", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva", "/logistica/panel").permitAll()
                         // Permisos con Rol
                         // Particular --> General
-                        .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones").hasAnyRole("ENTIDAD", "DONANTE")
+                        .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones", "/notificaciones").hasAnyRole("ENTIDAD", "DONANTE")
                         .requestMatchers("/logistica/ruta", "/logistica/ruta/iniciar").hasRole("CHOFER")
                         .requestMatchers("/donaciones/nueva", "/donaciones/vencida", "/asignaciones/nueva", "/asignaciones/agregar-segmentada", "/donantes/importador",
                                 "/logistica/**", "/incentivos/ranking-mensual").hasRole("ADMIN")
-                        .requestMatchers("/donantes").hasAnyRole("DONANTE", "ADMIN")
-                        .requestMatchers("/entidades").hasAnyRole("DONANTE", "ENTIDAD")
-                        .requestMatchers("/donantes/**", "/donaciones/**").hasRole("DONANTE")
+                        .requestMatchers("/donaciones", "/donaciones/segmentadas", "/incentivos/perfil-donante").hasAnyRole("DONANTE")
+                        .requestMatchers("/entidadesBeneficiarias").hasAnyRole("DONANTE", "ENTIDAD")
+                        .requestMatchers("/donantes/**", "/donaciones/**").hasRole("ADMIN")
                         .requestMatchers("/entidades/**", "/necesidades/**", "/asignadas", "/rankings/**").hasRole("ENTIDAD")
                         .anyRequest().authenticated()
                 )
