@@ -27,14 +27,14 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas accesibles por cualquiera
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/error", "/login", "/logout", "/login/callback", "/inicio", "/", "/donaciones/home", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva", "/logistica/panel").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/error", "/login", "/logout", "/login/callback", "/inicio", "/", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva", "/logistica/panel").permitAll()
                         // Permisos con Rol
                         // Particular --> General
                         .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones").hasAnyRole("ENTIDAD", "DONANTE")
                         .requestMatchers("/logistica/ruta", "/logistica/ruta/iniciar").hasRole("CHOFER")
                         .requestMatchers("/donaciones/nueva", "/donaciones/vencida", "/asignaciones/nueva", "/asignaciones/agregar-segmentada", "/donantes/importador",
                                 "/logistica/**", "/incentivos/ranking-mensual").hasRole("ADMIN")
-                        .requestMatchers("/entidades").hasAnyRole("DONANTE", "ENTIDAD")
+                        .requestMatchers("/entidades", "/donantes").hasAnyRole("DONANTE", "ENTIDAD")
                         .requestMatchers("/donantes/**", "/donaciones/**").hasRole("DONANTE")
                         .requestMatchers("/entidades/**", "/necesidades/**", "/asignadas", "/rankings/**").hasRole("ENTIDAD")
                         .anyRequest().authenticated()
@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             request.getSession().setAttribute("errorMsg", "No tenés permisos suficientes para acceder a ese recurso.");
-                            response.sendRedirect("/donaciones/home");
+                            response.sendRedirect("/");
                         })
                 )
                 .oauth2Login(oauth2 -> oauth2

@@ -150,7 +150,7 @@ public class NavegacionAdvice {
     private static final Pattern RUTA_NAVEGABLE = Pattern.compile(
             "^/(panel|donantes|donaciones|entidadesBeneficiarias|entidades|necesidades|asignaciones|asignadas|rankings|incentivos|logistica|notificaciones|galeria|mapa|legal|login)$"
                     + "|^/donantes/(nuevo|nuevo/admin|importador)$"
-                    + "|^/donaciones/(nueva|segmentadas|vencidas|home)$"
+                    + "|^/donaciones/(nueva|segmentadas|vencidas)$"
                     + "|^/(entidadesBeneficiarias|entidades)/nueva$"
                     + "|^/necesidades/nueva$"
                     + "|^/asignaciones/(nueva|agregar-segmentada)$"
