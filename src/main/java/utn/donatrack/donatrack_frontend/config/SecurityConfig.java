@@ -34,7 +34,8 @@ public class SecurityConfig {
                         .requestMatchers("/logistica/ruta", "/logistica/ruta/iniciar").hasRole("CHOFER")
                         .requestMatchers("/donaciones/nueva", "/donaciones/vencida", "/asignaciones/nueva", "/asignaciones/agregar-segmentada", "/donantes/importador",
                                 "/logistica/**", "/incentivos/ranking-mensual").hasRole("ADMIN")
-                        .requestMatchers("/entidades", "/donantes").hasAnyRole("DONANTE", "ENTIDAD")
+                        .requestMatchers("/donantes").hasAnyRole("DONANTE", "ADMIN")
+                        .requestMatchers("/entidades").hasAnyRole("DONANTE", "ENTIDAD")
                         .requestMatchers("/donantes/**", "/donaciones/**").hasRole("DONANTE")
                         .requestMatchers("/entidades/**", "/necesidades/**", "/asignadas", "/rankings/**").hasRole("ENTIDAD")
                         .anyRequest().authenticated()
