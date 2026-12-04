@@ -8,7 +8,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -16,13 +15,11 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Component
 public class RateLimitingFilter extends OncePerRequestFilter {
 
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
     private Bucket crearNuevoBucket() {
-        // Límite: 60 peticiones por minuto
         Bandwidth limit = Bandwidth.classic(60, Refill.greedy(60, Duration.ofMinutes(1)));
         return Bucket.builder().addLimit(limit).build();
     }
@@ -31,14 +28,13 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        // Excluir endpoints de monitoreo del rate limiting
         String path = request.getRequestURI();
-        if (path.startsWith("/management")) {
+        if (path.startsWith("/actuator")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String clientIp = request.getRemoteAddr();
+        String clientIp = obtenerIpCliente(request);
         Bucket bucket = buckets.computeIfAbsent(clientIp, k -> crearNuevoBucket());
 
         if (bucket.tryConsume(1)) {
@@ -48,5 +44,13 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             response.setContentType("application/json");
             response.getWriter().write("{\"error\": \"Demasiadas solicitudes. Intente nuevamente en un minuto.\"}");
         }
+    }
+
+    private String obtenerIpCliente(HttpServletRequest request) {
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
+            return xForwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 }
