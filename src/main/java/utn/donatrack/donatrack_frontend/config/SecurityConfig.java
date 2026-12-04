@@ -27,17 +27,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas accesibles por cualquiera
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/error", "/login", "/logout", "/login/callback", "/inicio", "/", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva", "/logistica/panel").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/error/**", "/login", "/logout", "/login/callback", "/", "/inicio", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva").permitAll()
                         // Permisos con Rol
-                        // Particular --> General
-                        .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones", "/notificaciones").hasAnyRole("ENTIDAD", "DONANTE")
-                        .requestMatchers("/logistica/ruta", "/logistica/ruta/iniciar").hasRole("CHOFER")
-                        .requestMatchers("/donaciones/nueva", "/donaciones/vencida", "/asignaciones/nueva", "/asignaciones/agregar-segmentada", "/donantes/importador",
-                                "/logistica/**", "/incentivos/ranking-mensual").hasRole("ADMIN")
-                        .requestMatchers("/donaciones", "/donaciones/segmentadas", "/incentivos/perfil-donante").hasAnyRole("DONANTE")
-                        .requestMatchers("/entidadesBeneficiarias").hasAnyRole("DONANTE", "ENTIDAD")
-                        .requestMatchers("/donantes/**", "/donaciones/**").hasRole("ADMIN")
-                        .requestMatchers("/entidades/**", "/necesidades/**", "/asignadas", "/rankings/**").hasRole("ENTIDAD")
+                        .requestMatchers("/ruta", "/ruta/iniciar").hasRole("CHOFER")
+                        .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones").hasAnyRole("ENTIDAD", "DONANTE")
+                        .requestMatchers("/incentivos/perfil-donante", "/incentivos/donantes/{id:[0-9]+}").hasAnyRole("DONANTE", "ADMIN")
+                        .requestMatchers("/donaciones", "/donaciones/segmentadas").hasAnyRole("DONANTE", "ADMIN")
+                        .requestMatchers("/entidadesBeneficiarias").hasAnyRole("DONANTE", "ENTIDAD", "ADMIN")
+                        .requestMatchers("/donantes/**", "/donaciones/**",
+                                "/asignaciones/nueva", "/asignaciones/agregar-segmentada", "/logistica/**", "/incentivos/**", "/rankings/**").hasRole("ADMIN")
+                        .requestMatchers("/entidadesBeneficiarias/**", "/necesidades/**", "/asignaciones").hasRole("ENTIDAD")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(exception -> exception
