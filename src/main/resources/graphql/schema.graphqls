@@ -60,7 +60,7 @@ enum UnidadMedida {
     KILOS
     LITROS
     UNIDADES
-    PAQUETES
+    CAJAS
 }
 
 enum TipoCategoria {
