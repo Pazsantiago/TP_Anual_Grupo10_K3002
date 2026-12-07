@@ -1,31 +1,31 @@
 :root {
-    /* Color · Estructura */
-    --color-primary: #1f6f5c;
-    --color-primary-dark: #14493d;
-    --color-primary-light: #2a927a;
+    /* Estructura y Cabeceras · Slate Dark 900 (Oscuro Profundo) */
+    --color-primary: #0f172a;
+    --color-primary-dark: #020617;
+    --color-primary-light: #334155;
     --color-on-primary: #ffffff;
 
-    /* Color · Acento (Botones Principales) */
-    --color-accent: #f2b134;
-    --color-accent-hover: #d99a21;
-    --color-on-accent: #1d2b36;
+    /* Acento y Botones Principales · Royal Blue Tech */
+    --color-accent: #2563eb;
+    --color-accent-hover: #1d4ed8;
+    --color-on-accent: #ffffff;
 
-    /* Color · Neutros y Fondos */
-    --color-ink: #1e293b;
+    /* Neutros y Superficies */
+    --color-ink: #0f172a;
     --color-muted: #64748b;
-    --color-canvas: #f8fafc;
-    --color-surface: #ffffff;
-    --color-line: #e2e8f0;
+    --color-canvas: #f8fafc;        /* Fondo gris/blanco sutil */
+    --color-surface: #ffffff;       /* Tarjetas y formularios blanco puro */
+    --color-line: #e2e8f0;          /* Bordes finos y limpios */
 
     /* Estados */
-    --color-ok: #15803d;
+    --color-ok: #16a34a;
     --color-ok-bg: #f0fdf4;
     --color-error: #dc2626;
     --color-error-dark: #991b1b;
     --color-error-bg: #fef2f2;
 
-    /* Foco visible y Accesibilidad */
-    --focus-ring: 3px solid rgba(31, 111, 92, 0.4);
+    /* Accesibilidad */
+    --focus-ring: 3px solid rgba(37, 99, 235, 0.35);
     --focus-ring-on-dark: 3px solid #ffffff;
 
     /* Tipografía */
@@ -34,14 +34,14 @@
     --text-md: 1rem;
     --text-lg: 1.125rem;
     --text-xl: 1.5rem;
-    --text-2xl: 2rem;
-    --leading-tight: 1.25;
+    --text-2xl: 2.25rem;
+    --leading-tight: 1.2;
     --leading-base: 1.6;
     --weight-regular: 400;
     --weight-semibold: 600;
     --weight-bold: 700;
 
-    /* Espaciados y Bordes */
+    /* Espaciado y Dimensiones */
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 1rem;
@@ -50,19 +50,18 @@
     --radius: 0.75rem;
     --radius-pill: 9999px;
 
-    /* Layout */
-    --container-max: 68rem;
-    --measure: 70ch;
-    --form-max: 40rem;
+    /* Layout y Ancho de Formulario Expandido */
+    --container-max: 72rem;
+    --form-max: 56rem;             /* Formulario ancho y cómodo */
     --table-min: 36rem;
     --hit: 44px;
 
-    /* Sombras Elevadas (Volumen 3D) */
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+    /* Sombras Minimalistas Sutiles */
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.12);
 
-    /* Transiciones */
+    /* Animaciones */
     --duration: 0.2s;
     --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
