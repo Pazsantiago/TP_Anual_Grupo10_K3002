@@ -147,6 +147,10 @@ public class CBeneficiarias {
             );
             log.info("Donación asignada a la necesidad exitosamente.");
             return ResponseEntity.ok(result);
+        } catch (DonacionVencidaException donacionVencidaException) {
+            log.warn("Donación segmentada ID {} vencida al realizar a asignación: {}", idDonacion, donacionVencidaException.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(aDonacionSegmentadaFallidaREST(idDonacion, donacionVencidaException.getMessage()));
         } catch (Exception e) {
             log.error("Error al asignar donación ID {} a entidad ID {}: {}", idDonacion, idEntidad, e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
@@ -167,7 +171,7 @@ public class CBeneficiarias {
             return ResponseEntity.ok(result);
         } catch (DonacionVencidaException donacionVencidaException) {
             log.warn("Donación segmentada ID {} vencida al agregar a asignación ID {}: {}", idDonacionSegmentada, idDonacionAsignada, donacionVencidaException.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(aDonacionSegmentadaFallidaREST(idDonacionSegmentada, donacionVencidaException.getMessage()));
         } catch (Exception e) {
             log.error("Error al agregar donación segmentada ID {} a asignación ID {}: {}", idDonacionSegmentada, idDonacionAsignada, e.getMessage());

@@ -135,11 +135,11 @@ public class ServicioDonacionAsignada {
     @Transactional
     public DonacionAsignada agregarDonacionADonacionAsignadaIncompleta(Long idDonacionAsignada, Long idDonacionSegmentada) {
         log.info("Conectando a la BD para buscar la asignación ID: {}", idDonacionAsignada);
-        DonacionAsignada donacionAsignada = repoDonacionesAsignadas.findById(idDonacionAsignada).orElse(null);
         DonacionSegmentada donacionSegmentada = servicioDonacion.obtenerDonacionSegmentada(idDonacionSegmentada);
         if (donacionSegmentada.estaVencida(diasTolerablesDeVencimiento)) {
             throw new DonacionVencidaException("Esta vencida, como minimo debe tener " + diasTolerablesDeVencimiento + " dias de no vencimiento");
         }
+        DonacionAsignada donacionAsignada = repoDonacionesAsignadas.findById(idDonacionAsignada).orElse(null);
         donacionAsignada.agregarDonacionSegmentada(donacionSegmentada);
         servicioBeneficiarias.asignarDonacionANecesidad(donacionAsignada.getNecesidadResuelta(), donacionSegmentada);
         comunicarAsignacionDeDonaciones(donacionSegmentada.getDonacionInicial().getDonante(), donacionAsignada.getNecesidadResuelta().getEntidadBeneficiaria());
