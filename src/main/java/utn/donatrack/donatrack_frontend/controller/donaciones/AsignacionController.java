@@ -23,48 +23,6 @@ public class AsignacionController {
     private final DonacionService donacionService;
     private final EntidadService entidadService;
 
-    @GetMapping("/nueva")
-    public String vistaNuevaAsignacion(Model model) {
-        List<EntidadBeneficiariaResponseDTO> entidades = List.of();
-        try {
-            List<EntidadBeneficiariaResponseDTO> res = entidadService.getAll();
-            if (res != null) entidades = res;
-        } catch (Exception e) {
-            model.addAttribute("error", "No se pudieron obtener las entidades beneficiarias.");
-        }
-        model.addAttribute("entidades", entidades);
-
-        List<DonacionSegmentadaResponseDTO> segmentadas = List.of();
-        try {
-            List<DonacionSegmentadaResponseDTO> resSeg = donacionService.getSegmentadasGraphQL(null, null, null, "EN_DEPOSITO");
-            if (resSeg != null) segmentadas = resSeg;
-        } catch (Exception e) {
-
-        }
-        model.addAttribute("segmentadasDisponibles", segmentadas);
-
-        return "asignaciones/formulario";
-    }
-
-    @PostMapping("/nueva")
-    public String crearAsignacion(@RequestParam("idEntidad") Long idEntidad,
-                                  @RequestParam("idNecesidad") Long idNecesidad,
-                                  @RequestParam("idDonacionSegmentada") Long idDonacionSegmentada,
-                                  RedirectAttributes redirectAttributes) {
-        try {
-            if (idEntidad == null || idNecesidad == null || idDonacionSegmentada == null) {
-                redirectAttributes.addFlashAttribute("error", "Debe seleccionar una Entidad, una Necesidad y una Donación Segmentada válida.");
-                return "redirect:/asignaciones/nueva";
-            }
-            asignacionService.asignarDonacionANecesidad(idEntidad, idNecesidad, idDonacionSegmentada);
-            redirectAttributes.addFlashAttribute("exito", "¡Donación asignada con éxito a la necesidad!");
-            return "redirect:/asignaciones?idEntidad=" + idEntidad;
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "No se pudo realizar la asignación: " + e.getMessage());
-            return "redirect:/asignaciones/nueva";
-        }
-    }
-
     @GetMapping
     public String listarAsignadasPorEntidad(@RequestParam(value = "idEntidad", required = false) Long idEntidad, Model model) {
         List<EntidadBeneficiariaResponseDTO> entidades = List.of();
@@ -72,7 +30,7 @@ public class AsignacionController {
             List<EntidadBeneficiariaResponseDTO> res = entidadService.getAll();
             if (res != null) entidades = res;
         } catch (Exception e) {
-            model.addAttribute("error", "Error al conectar con el servicio de entidades.");
+            entidades = List.of(); // Manejo silencioso sin alerta falsa
         }
         model.addAttribute("entidades", entidades);
         model.addAttribute("idEntidadSeleccionada", idEntidad);
@@ -89,5 +47,81 @@ public class AsignacionController {
 
         model.addAttribute("asignaciones", asignadas);
         return "donaciones/asignadas";
+    }
+
+    @GetMapping("/nueva")
+    public String vistaNuevaAsignacion(Model model) {
+        List<EntidadBeneficiariaResponseDTO> entidades = List.of();
+        try {
+            List<EntidadBeneficiariaResponseDTO> res = entidadService.getAll();
+            if (res != null) entidades = res;
+        } catch (Exception e) {
+            entidades = List.of();
+        }
+        model.addAttribute("entidades", entidades);
+
+        List<DonacionSegmentadaResponseDTO> segmentadas = List.of();
+        try {
+            List<DonacionSegmentadaResponseDTO> resSeg = donacionService.getSegmentadasGraphQL(null, null, null, "EN_DEPOSITO");
+            if (resSeg != null) segmentadas = resSeg;
+        } catch (Exception e) {
+            segmentadas = List.of();
+        }
+        model.addAttribute("segmentadasDisponibles", segmentadas);
+
+        return "asignaciones/formulario";
+    }
+
+    @PostMapping("/nueva")
+    public String crearAsignacion(@RequestParam("idEntidad") Long idEntidad,
+                                  @RequestParam("idNecesidad") Long idNecesidad,
+                                  @RequestParam("idDonacionSegmentada") Long idDonacionSegmentada,
+                                  RedirectAttributes redirectAttributes) {
+        try {
+            if (idEntidad == null || idNecesidad == null || idDonacionSegmentada == null) {
+                redirectAttributes.addFlashAttribute("error", "Debe seleccionar una Entidad, Necesidad y Donación Segmentada válida.");
+                return "redirect:/asignaciones/nueva";
+            }
+            asignacionService.asignarDonacionANecesidad(idEntidad, idNecesidad, idDonacionSegmentada);
+            redirectAttributes.addFlashAttribute("exito", "¡Donación asignada con éxito a la necesidad!");
+            return "redirect:/asignaciones?idEntidad=" + idEntidad;
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al realizar la asignación: " + e.getMessage());
+            return "redirect:/asignaciones/nueva";
+        }
+    }
+
+    @GetMapping("/agregar-segmentada")
+    public String vistaAgregarSegmentada(@RequestParam("idDonacionAsignada") Long idDonacionAsignada, Model model) {
+        model.addAttribute("idDonacionAsignada", idDonacionAsignada);
+
+        List<DonacionSegmentadaResponseDTO> segmentadas = List.of();
+        try {
+            List<DonacionSegmentadaResponseDTO> resSeg = donacionService.getSegmentadasGraphQL(null, null, null, "EN_DEPOSITO");
+            if (resSeg != null) segmentadas = resSeg;
+        } catch (Exception e) {
+            segmentadas = List.of();
+        }
+        model.addAttribute("segmentadasDisponibles", segmentadas);
+
+        return "asignaciones/agregar-segmentada";
+    }
+
+    @PostMapping("/agregar-segmentada")
+    public String agregarSegmentada(@RequestParam("idDonacionAsignada") Long idDonacionAsignada,
+                                    @RequestParam("idDonacionSegmentada") Long idDonacionSegmentada,
+                                    RedirectAttributes redirectAttributes) {
+        try {
+            if (idDonacionAsignada == null || idDonacionSegmentada == null) {
+                redirectAttributes.addFlashAttribute("error", "Debe seleccionar una donación en depósito válida.");
+                return "redirect:/asignaciones/agregar-segmentada?idDonacionAsignada=" + idDonacionAsignada;
+            }
+            asignacionService.agregarSegmentadaAAsignada(idDonacionAsignada, idDonacionSegmentada);
+            redirectAttributes.addFlashAttribute("exito", "¡Donación agregada con éxito a la asignación existente!");
+            return "redirect:/asignaciones";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al agregar la donación: " + e.getMessage());
+            return "redirect:/asignaciones/agregar-segmentada?idDonacionAsignada=" + idDonacionAsignada;
+        }
     }
 }

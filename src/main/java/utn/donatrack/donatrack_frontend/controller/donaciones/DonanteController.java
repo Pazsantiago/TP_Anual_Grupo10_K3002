@@ -2,10 +2,6 @@ package utn.donatrack.donatrack_frontend.controller.donaciones;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.*;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.DonanteResponseDTO;
-import utn.donatrack.donatrack_frontend.services.DonanteService;
-import utn.donatrack.donatrack_frontend.services.KeycloakAdminService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.LinkedMultiValueMap;
@@ -13,6 +9,10 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.*;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.DonanteResponseDTO;
+import utn.donatrack.donatrack_frontend.services.DonanteService;
+import utn.donatrack.donatrack_frontend.services.KeycloakAdminService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,7 +100,7 @@ public class DonanteController {
 
     @GetMapping("/importador")
     public String vistaImportar() {
-        return "donantes/importar";
+        return "donantes/importador";
     }
 
     @PostMapping("/importador")
@@ -116,7 +116,6 @@ public class DonanteController {
         return "redirect:/donantes/importador";
     }
 
-    // Métodos auxiliares reutilizables
     private DonanteRequestDTO crearDonanteDTOBase(String tipo) {
         DonanteRequestDTO donanteDTO = new DonanteRequestDTO();
         PersonaRequestDTO personaDTO = new PersonaRequestDTO();

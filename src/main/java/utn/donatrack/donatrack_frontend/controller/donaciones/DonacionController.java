@@ -2,6 +2,10 @@ package utn.donatrack.donatrack_frontend.controller.donaciones;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.BienRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.DonacionRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.SubcategoriaRequestDTO;
@@ -10,10 +14,6 @@ import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.DonanteRe
 import utn.donatrack.donatrack_frontend.services.CategoriaService;
 import utn.donatrack.donatrack_frontend.services.DonacionService;
 import utn.donatrack.donatrack_frontend.services.DonanteService;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,12 +35,12 @@ public class DonacionController {
         Object rolObj = (session != null) ? session.getAttribute("userRol") : null;
         boolean esAdmin = rolObj != null && rolObj.toString().contains("ADMIN");
         Long idDonanteFinal = null;
+
         if (esAdmin) {
             if (idDonanteParam != null) {
                 idDonanteFinal = idDonanteParam;
                 session.setAttribute("idDonante", idDonanteFinal);
-            }
-            else if (session != null && session.getAttribute("idDonante") != null) {
+            } else if (session != null && session.getAttribute("idDonante") != null) {
                 idDonanteFinal = (Long) session.getAttribute("idDonante");
             }
 
@@ -49,7 +49,6 @@ public class DonacionController {
                 model.addAttribute("donantes", todosLosDonantes != null ? todosLosDonantes : List.of());
             } catch (Exception e) {
                 model.addAttribute("donantes", List.of());
-                model.addAttribute("error", "Error al cargar la lista de donantes.");
             }
 
         } else {
@@ -60,14 +59,14 @@ public class DonacionController {
                     if (miDonante != null) {
                         idDonanteFinal = miDonante.getId();
                         session.setAttribute("idDonante", idDonanteFinal);
-
                         model.addAttribute("donantes", List.of(miDonante));
                     }
                 } catch (Exception e) {
-                    model.addAttribute("error", "Error al obtener tus datos de donante.");
+                    model.addAttribute("donantes", List.of());
                 }
             }
         }
+
         List<DonacionResponseDTO> donaciones = List.of();
         if (idDonanteFinal != null) {
             try {
@@ -85,7 +84,6 @@ public class DonacionController {
     @GetMapping("/nueva")
     public String formularioNuevo(@RequestParam(value = "idDonante", required = false) Long idDonante, Model model) {
         DonacionRequestDTO donacionDTO = new DonacionRequestDTO();
-
         BienRequestDTO primerBien = new BienRequestDTO();
         primerBien.setTipo("CON_ESTADO");
         primerBien.setSubcategoria(new SubcategoriaRequestDTO());
@@ -120,9 +118,8 @@ public class DonacionController {
                 List<BienRequestDTO> bienesValidos = donacionDTO.getBienesDeEntrada().stream()
                         .filter(b -> b != null && b.getDescripcion() != null && !b.getDescripcion().isBlank())
                         .toList();
-
                 if (bienesValidos.isEmpty()) {
-                    redirectAttributes.addFlashAttribute("error", "Debe incluir al menos un bien con descripción válida.");
+                    redirectAttributes.addFlashAttribute("error", "Debe registrar al menos un bien con descripción válida.");
                     return "redirect:/donaciones/nueva?idDonante=" + idDonante;
                 }
                 donacionDTO.setBienesDeEntrada(bienesValidos);

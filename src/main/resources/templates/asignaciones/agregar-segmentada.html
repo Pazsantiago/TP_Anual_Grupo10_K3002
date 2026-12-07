@@ -2,39 +2,38 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Agregar segmentada')}"></head>
 <body>
+<header th:replace="~{fragments/organisms :: encabezado('asignaciones')}"></header>
 
-<header th:replace="~{fragments/organisms :: encabezado('donaciones')}"></header>
-
-<main id="contenido" class="container page" style="max-width: var(--form-max);">
-    <header class="page-head">
-        <h1 class="page-head__title">Agregar Donación Segmentada a Asignación</h1>
-    </header>
-
+<main id="contenido" class="container page">
     <div th:replace="~{fragments/molecules :: mensajes}"></div>
-    <p class="banner banner--error" role="alert" th:if="${error != null}" th:text="${error}"></p>
 
-    <section class="card">
-        <form class="form" th:action="@{/asignaciones/agregar-segmentada}" method="post">
-            <fieldset class="fieldset">
-                <legend class="fieldset__legend">Vincular Lote Adicional</legend>
+    <div class="page-head">
+        <h1 class="page-head__title">Agregar Donación a Asignación #<span th:text="${idDonacionAsignada}"></span></h1>
+        <a th:href="@{/asignaciones}" class="btn btn--secondary">Volver al listado</a>
+    </div>
 
-                <div class="field">
-                    <label class="field__label" for="idDonacionAsignada">ID Donación Asignada Existente <span th:replace="~{fragments/atoms :: requerido}"></span></label>
-                    <input class="field__control" type="number" id="idDonacionAsignada" name="idDonacionAsignada" placeholder="Ej: 1" required>
-                </div>
+    <form th:action="@{/asignaciones/agregar-segmentada}" method="post" class="form">
+        <input type="hidden" name="idDonacionAsignada" th:value="${idDonacionAsignada}"/>
 
-                <div class="field">
-                    <label class="field__label" for="idDonacionSegmentada">ID Donación Segmentada Adicional <span th:replace="~{fragments/atoms :: requerido}"></span></label>
-                    <input class="field__control" type="number" id="idDonacionSegmentada" name="idDonacionSegmentada" placeholder="Ej: 8" required>
-                </div>
-            </fieldset>
+        <fieldset class="fieldset">
+            <legend class="fieldset__legend">Donaciones Segmentadas en Depósito</legend>
 
-            <div class="cluster">
-                <button type="submit" class="btn">Agregar a Asignación</button>
-                <a th:href="@{/inicio}" class="btn btn--secondary">Cancelar</a>
+            <div class="field">
+                <label class="field__label" for="idDonacionSegmentada">Donación Disponible *</label>
+                <select class="field__control" id="idDonacionSegmentada" name="idDonacionSegmentada" required>
+                    <option value="">-- Seleccionar Donación en Depósito --</option>
+                    <option th:each="seg : ${segmentadasDisponibles}"
+                            th:value="${seg.idSegmentada}"
+                            th:text="${'#' + seg.idSegmentada + ' - ' + seg.categoria + ' / ' + seg.subcategoria + ' (' + seg.cantidadActual + ' ' + (seg.unidad != null ? seg.unidad : 'unid') + ')'}">
+                    </option>
+                </select>
             </div>
-        </form>
-    </section>
+
+            <div class="actions">
+                <button type="submit" class="btn btn--primary">+ Agregar a la Asignación</button>
+            </div>
+        </fieldset>
+    </form>
 </main>
 
 <footer th:replace="~{fragments/organisms :: pie}"></footer>

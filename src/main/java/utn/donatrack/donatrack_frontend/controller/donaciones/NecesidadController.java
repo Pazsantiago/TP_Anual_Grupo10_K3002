@@ -1,6 +1,10 @@
 package utn.donatrack.donatrack_frontend.controller.donaciones;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.NecesidadRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.PeriodoRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.SubcategoriaRequestDTO;
@@ -9,10 +13,6 @@ import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.Necesidad
 import utn.donatrack.donatrack_frontend.services.CategoriaService;
 import utn.donatrack.donatrack_frontend.services.EntidadService;
 import utn.donatrack.donatrack_frontend.services.NecesidadService;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -32,7 +32,6 @@ public class NecesidadController {
             model.addAttribute("entidades", entidades != null ? entidades : List.of());
         } catch (Exception e) {
             model.addAttribute("entidades", List.of());
-            model.addAttribute("error", "Error al cargar entidades.");
         }
 
         model.addAttribute("idEntidadSeleccionada", idEntidad);

@@ -2,22 +2,22 @@ package utn.donatrack.donatrack_frontend.controller.donaciones;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.EntidadBeneficiariaRequestDTO;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.NecesidadRequestDTO;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.SubcategoriaRequestDTO;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.EntidadBeneficiariaResponseDTO;
-import utn.donatrack.donatrack_frontend.services.KeycloakAdminService;
-import utn.donatrack.donatrack_frontend.services.EntidadService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.EntidadBeneficiariaRequestDTO;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.NecesidadRequestDTO;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.SubcategoriaRequestDTO;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.EntidadBeneficiariaResponseDTO;
+import utn.donatrack.donatrack_frontend.services.EntidadService;
+import utn.donatrack.donatrack_frontend.services.KeycloakAdminService;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Controller
-@RequestMapping("/entidadesBeneficiarias")
+@RequestMapping("/entidades")
 @RequiredArgsConstructor
 public class EntidadController {
 
@@ -66,10 +66,10 @@ public class EntidadController {
             }
 
             redirectAttributes.addFlashAttribute("exito", "¡Entidad registrada con éxito!");
-            return "redirect:/entidadesBeneficiarias";
+            return "redirect:/entidades";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error al registrar la entidad: " + e.getMessage());
-            return "redirect:/entidadesBeneficiarias/nueva";
+            return "redirect:/entidades/nueva";
         }
     }
 
@@ -81,6 +81,6 @@ public class EntidadController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error al eliminar entidad: " + e.getMessage());
         }
-        return "redirect:/entidadesBeneficiarias";
+        return "redirect:/entidades";
     }
 }
