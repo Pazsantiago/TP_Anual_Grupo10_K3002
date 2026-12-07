@@ -78,21 +78,21 @@ public class AsignacionController {
                                   @RequestParam("idDonacionSegmentada") Long idDonacionSegmentada,
                                   RedirectAttributes redirectAttributes) {
         try {
-            if (idEntidad == null || idNecesidad == null || idDonacionSegmentada == null) {
-                redirectAttributes.addFlashAttribute("error", "Debe seleccionar una Entidad, Necesidad y Donación Segmentada válida.");
-                return "redirect:/asignaciones/nueva";
-            }
             asignacionService.asignarDonacionANecesidad(idEntidad, idNecesidad, idDonacionSegmentada);
             redirectAttributes.addFlashAttribute("exito", "¡Donación asignada con éxito a la necesidad!");
             return "redirect:/asignaciones?idEntidad=" + idEntidad;
+        } catch (org.springframework.web.client.RestClientResponseException e) {
+            String mensajeBackend = e.getResponseBodyAsString();
+            redirectAttributes.addFlashAttribute("error", "No se pudo realizar la asignación: " + mensajeBackend);
+            return "redirect:/asignaciones/nueva";
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Error al realizar la asignación: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Error inesperado al conectar con el servicio: " + e.getMessage());
             return "redirect:/asignaciones/nueva";
         }
     }
 
     @GetMapping("/agregar-segmentada")
-    public String vistaAgregarSegmentada(@RequestParam("idDonacionAsignada") Long idDonacionAsignada, Model model) {
+    public String vistaAgregarSegmentada(@RequestParam(value = "idDonacionAsignada", required = false) Long idDonacionAsignada, Model model) {
         model.addAttribute("idDonacionAsignada", idDonacionAsignada);
 
         List<DonacionSegmentadaResponseDTO> segmentadas = List.of();

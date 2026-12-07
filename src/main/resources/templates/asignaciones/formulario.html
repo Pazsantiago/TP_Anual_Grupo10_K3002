@@ -10,9 +10,10 @@
         <h1 class="page-head__title">Asignar Donación a Necesidad</h1>
     </header>
 
-    <div th:replace="~{fragments/molecules :: mensajes}"></div>
-    <p class="banner banner--error" role="alert" th:if="${error != null}" th:text="${error}"></p>
-
+    <a th:href="@{/asignaciones/agregar-segmentada(idDonacionAsignada=${asig.idAsignada})}"
+       class="btn btn--secondary btn--sm">
+        + Agregar donación
+    </a>
     <section class="card">
         <form class="form" th:action="@{/asignaciones/nueva}" method="post">
             <fieldset class="fieldset">
