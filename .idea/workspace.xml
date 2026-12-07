@@ -6,8 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="67621db1-9369-4a54-97ba-ab1256cb9f2b" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/form.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/form.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/tokens.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/tokens.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/stat.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/stat.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/topbar.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/topbar.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/js/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/js/app.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/asignaciones/agregar-segmentada.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/asignaciones/agregar-segmentada.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/asignaciones/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/asignaciones/formulario.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/templates/donantes/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/donantes/formulario.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/templates/entidades/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/entidades/formulario.html" afterDir="false" />
     </list>

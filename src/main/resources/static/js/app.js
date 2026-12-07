@@ -44,4 +44,42 @@
 
   // Si el usuario vuelve con "Atrás" (página en caché), dejamos todo como estaba.
   window.addEventListener('pageshow', restaurar);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="password"]').forEach(input => {
+      const contenedor = document.createElement('div');
+      contenedor.style.position = 'relative';
+      contenedor.style.display = 'flex';
+      contenedor.style.alignItems = 'center';
+
+      input.parentNode.insertBefore(contenedor, input);
+      contenedor.appendChild(input);
+
+      const botonOjo = document.createElement('button');
+      botonOjo.type = 'button';
+      botonOjo.innerHTML = '👁️';
+      botonOjo.setAttribute('aria-label', 'Mostrar u ocultar contraseña');
+      botonOjo.style.cssText = `
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    `;
+
+      botonOjo.addEventListener('mouseenter', () => botonOjo.style.opacity = '1');
+      botonOjo.addEventListener('mouseleave', () => botonOjo.style.opacity = '0.6');
+
+      botonOjo.addEventListener('click', () => {
+        const esPassword = input.type === 'password';
+        input.type = esPassword ? 'text' : 'password';
+        botonOjo.innerHTML = esPassword ? '🙈' : '👁️';
+      });
+
+      contenedor.appendChild(botonOjo);
+    });
+  });
 })();
