@@ -31,7 +31,6 @@ public class NavegacionAdvice {
                         new NavItem("donantes", "Donantes", "/donantes", "Gestión de donantes e importación CSV."),
                         new NavItem("donaciones", "Cargar Donación", "/donaciones/nueva", "Registrar donaciones de bienes en depósito."),
                         new NavItem("asignaciones", "Asignar Donaciones", "/asignaciones/nueva", "Asignar lotes a necesidades de entidades."),
-                        new NavItem("asignacionesNuevo", "Agregar Donaciones a asignada", "/asignaciones/agregar-segmentada", "Asignar lotes a necesidades de entidades."),
                         new NavItem("donacionesVencidas", "Indicar vencimiento de donacion", "/donaciones/vencidas", "Indicar el vencimiento de una donacion segmentada."),
                         new NavItem("rankings", "Visualizar rankings de Asignación", "/rankings", "Algoritmos de compatibilidad y prioridad."),
                         new NavItem("visualizar-repetidos-ranking", "Visualizar entidades repetidas en ranking", "/rankings/repetidas", "Visualizar entidades repetidas en rankings"),
@@ -121,8 +120,7 @@ public class NavegacionAdvice {
             Map.entry("importador", "Importar CSV"),
             Map.entry("editar", "Editar"),
             Map.entry("nuevo", "Nuevo"),
-            Map.entry("nueva", "Nueva"),
-            Map.entry("agregar-segmentada", "Agregar segmentada")
+            Map.entry("nueva", "Nueva")
     );
 
     private static final Map<String, String> ETIQUETAS_EN_CONTEXTO = Map.ofEntries(
@@ -136,7 +134,6 @@ public class NavegacionAdvice {
             Map.entry("entidades/nueva", "Registrar entidad"),
             Map.entry("necesidades/nueva", "Registrar necesidad"),
             Map.entry("asignaciones/nueva", "Nueva asignación"),
-            Map.entry("asignaciones/agregar-segmentada", "Agregar segmentada"),
             Map.entry("rankings/generar", "Generar rankings"),
             Map.entry("rankings/repetidas", "Entidades repetidas"),
             Map.entry("incentivos/perfil-donante", "Perfil del donante"),
@@ -153,7 +150,7 @@ public class NavegacionAdvice {
                     + "|^/donaciones/(nueva|segmentadas|vencidas)$"
                     + "|^/(entidadesBeneficiarias|entidades)/nueva$"
                     + "|^/necesidades/nueva$"
-                    + "|^/asignaciones/(nueva|agregar-segmentada)$"
+                    + "|^/asignaciones/(nueva)$"
                     + "|^/rankings/(generar|repetidas)$"
                     + "|^/incentivos/perfil-donante$"
                     + "|^/logistica/(panel|camiones|seguimiento|seguimiento/ubicaciones|ruta|ruta/iniciar|entregas-fallidas)$"

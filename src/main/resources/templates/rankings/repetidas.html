@@ -15,10 +15,10 @@
 
     <form method="get" th:action="@{/rankings/repetidas}" class="card form form--wide mb-4">
         <fieldset class="fieldset">
-            <legend class="fieldset__legend">Filtrar por Donación Original</legend>
+            <legend class="fieldset__legend">Filtrar por Donación segmentada</legend>
             <div class="field-row">
                 <div class="field">
-                    <label class="field__label" for="idDonacion">Seleccionar Donación Original:</label>
+                    <label class="field__label" for="idDonacion">Seleccionar Donación segmentada:</label>
                     <select class="field__control" id="idDonacion" name="idDonacion" onchange="this.form.submit()">
                         <option value="">-- Seleccionar Donación --</option>
                         <option th:each="d : ${donaciones}"

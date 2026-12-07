@@ -68,8 +68,8 @@ public class DonacionSegmentadaController {
 
     @GetMapping("/vencidas")
     public String formularioMarcarVencida(
-            @RequestParam("idDonante") Long idDonante,
-            @RequestParam("idDonacion") Long idDonacion,
+            @RequestParam(value = "idDonante", required = false) Long idDonante,
+            @RequestParam(value = "idDonacion", required = false) Long idDonacion,
             @RequestParam("idSegmentada") Long idSegmentada,
             Model model) {
 
