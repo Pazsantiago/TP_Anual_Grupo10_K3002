@@ -19,25 +19,27 @@
                 <legend class="fieldset__legend">Parámetros de Asignación</legend>
 
                 <div class="field">
-                    <label class="field__label" for="selectEntidad">1. Entidad Beneficiaria <span th:replace="~{fragments/atoms :: requerido}"></span></label>
-                    <select id="selectEntidad" name="idEntidad" class="field__control" required>
-                        <option value="">-- Seleccionar Entidad Beneficiaria --</option>
-                        <option th:each="e : ${entidades}"
-                                th:value="${e.id}"
-                                th:text="${e.razonSocial}">
+                    <label class="field__label" for="idEntidad">Entidad Beneficiaria *</label>
+                    <select class="field__control" id="idEntidad" name="idEntidad" required>
+                        <option value="">-- Seleccionar Entidad --</option>
+                        <option th:each="entidad : ${entidades}"
+                                th:value="${entidad.id}"
+                                th:text="${entidad.razonSocial != null ? entidad.razonSocial : 'Entidad #' + entidad.id}">
                         </option>
                     </select>
                 </div>
 
                 <div class="field">
-                    <label class="field__label" for="idNecesidad">2. ID Necesidad de la Entidad <span th:replace="~{fragments/atoms :: requerido}"></span></label>
-                    <input class="field__control" type="number" id="idNecesidad" name="idNecesidad" placeholder="Ej: 2" required>
+                    <label class="field__label" for="idDonacionSegmentada">Donación Segmentada *</label>
+                    <select class="field__control" id="idDonacionSegmentada" name="idDonacionSegmentada" required>
+                        <option value="">-- Seleccionar Donación en Depósito --</option>
+                        <option th:each="seg : ${segmentadasDisponibles}"
+                                th:value="${seg.idSegmentada}"
+                                th:text="${'#' + seg.idSegmentada + ' - ' + seg.categoria + ' / ' + seg.subcategoria + ' (' + seg.cantidadActual + ' ' + (seg.unidad != null ? seg.unidad : 'unid') + ')'}">
+                        </option>
+                    </select>
                 </div>
 
-                <div class="field">
-                    <label class="field__label" for="idDonacionSegmentada">3. ID Donación Segmentada en Depósito <span th:replace="~{fragments/atoms :: requerido}"></span></label>
-                    <input class="field__control" type="number" id="idDonacionSegmentada" name="idDonacionSegmentada" placeholder="Ej: 5" required>
-                </div>
             </fieldset>
 
             <div class="cluster">

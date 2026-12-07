@@ -1,44 +1,65 @@
-/* BASE · reset, tipografía y utilidades de accesibilidad. Sin componentes. */
-
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }   /* que `hidden` gane a cualquier display */
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
   font: var(--weight-regular) var(--text-md)/var(--leading-base) var(--font-base);
   color: var(--color-ink);
   background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Jerarquía de títulos: un h1 por página y sin saltar niveles (h1 → h2 → h3 …). El tamaño sigue al nivel. */
-h1, h2, h3, h4, h5, h6 { line-height: var(--leading-tight); margin: 0 0 var(--space-3); }
-h1 { font-size: var(--text-xl); }
-h2 { font-size: var(--text-lg); }
-h3, h4, h5, h6 { font-size: var(--text-md); margin-bottom: var(--space-2); }
+h1, h2, h3, h4, h5, h6 {
+  line-height: var(--leading-tight);
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink);
+  font-weight: var(--weight-bold);
+}
+h1 { font-size: var(--text-2xl); }
+h2 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-lg); }
+h4, h5, h6 { font-size: var(--text-md); margin-bottom: var(--space-2); }
 
-/* Legibilidad: el texto corrido no pasa de ~70 caracteres por línea. Tablas y controles no se limitan. */
 p, li, dd { max-width: var(--measure); }
 td p, td li, th p { max-width: none; }
 
-a { color: var(--color-primary-dark); }   /* subrayado por defecto: el enlace no depende solo del color */
+a {
+  color: var(--color-primary-dark);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color var(--duration) var(--ease-smooth);
+}
+a:hover {
+  color: var(--color-primary-light);
+}
 
-:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
 
-/* Utilidades de accesibilidad */
+/* Utilidades de Accesibilidad */
 .skip-link { position: absolute; left: -999px; }
 .skip-link:focus {
   left: var(--space-3); top: var(--space-2); z-index: 10;
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface); color: var(--color-primary-dark);
+  border-radius: var(--radius); shadow: var(--shadow-md);
 }
-.sr-only {                                /* visible solo para lectores de pantalla */
+
+.sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+/* Animaciones Keyframes */
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Respeta la preferencia de menos movimiento (incluye pseudo-elementos) */
+@keyframes fadeInSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

@@ -6,7 +6,49 @@
   <component name="ChangeListManager">
     <list default="true" id="67621db1-9369-4a54-97ba-ab1256cb9f2b" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/donaciones/segmentadas.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/donaciones/segmentadas.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/utn/donatrack/donatrack_frontend/controller/donaciones/AsignacionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/utn/donatrack/donatrack_frontend/controller/donaciones/AsignacionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/utn/donatrack/donatrack_frontend/controller/donaciones/DonacionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/utn/donatrack/donatrack_frontend/controller/donaciones/DonacionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/app.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/atoms/badge.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/atoms/badge.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/atoms/button.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/atoms/button.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/atoms/meter.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/atoms/meter.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/atoms/progress.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/atoms/progress.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/base.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/base.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/badge.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/banner.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/button.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/card.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/empty-state.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/footer.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/form.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/hero.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/map.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/media.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/meter.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/progress.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/stat.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/table.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/timeline.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/components/topbar.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/layout.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/banner.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/banner.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/breadcrumb.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/breadcrumb.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/card.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/card.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/empty-state.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/empty-state.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/field.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/field.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/insignia.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/insignia.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/media.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/media.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/stat.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/stat.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/timeline.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/timeline.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/footer.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/footer.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/form.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/form.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/hero.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/hero.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/map.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/map.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/table.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/table.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/topbar.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/topbar.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/templates/page.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/templates/page.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/tokens.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/tokens.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/asignaciones/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/asignaciones/formulario.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

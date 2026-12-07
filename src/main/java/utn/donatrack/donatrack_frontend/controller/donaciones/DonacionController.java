@@ -86,7 +86,6 @@ public class DonacionController {
     public String formularioNuevo(@RequestParam(value = "idDonante", required = false) Long idDonante, Model model) {
         DonacionRequestDTO donacionDTO = new DonacionRequestDTO();
 
-        // Inicializamos el primer bien vacio para binding dinámico
         BienRequestDTO primerBien = new BienRequestDTO();
         primerBien.setTipo("CON_ESTADO");
         primerBien.setSubcategoria(new SubcategoriaRequestDTO());
@@ -119,8 +118,13 @@ public class DonacionController {
         try {
             if (donacionDTO.getBienesDeEntrada() != null) {
                 List<BienRequestDTO> bienesValidos = donacionDTO.getBienesDeEntrada().stream()
-                        .filter(b -> b.getDescripcion() != null && !b.getDescripcion().isBlank())
+                        .filter(b -> b != null && b.getDescripcion() != null && !b.getDescripcion().isBlank())
                         .toList();
+
+                if (bienesValidos.isEmpty()) {
+                    redirectAttributes.addFlashAttribute("error", "Debe incluir al menos un bien con descripción válida.");
+                    return "redirect:/donaciones/nueva?idDonante=" + idDonante;
+                }
                 donacionDTO.setBienesDeEntrada(bienesValidos);
             }
 

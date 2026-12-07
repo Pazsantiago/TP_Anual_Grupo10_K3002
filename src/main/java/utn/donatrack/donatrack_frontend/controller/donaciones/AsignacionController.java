@@ -1,15 +1,16 @@
 package utn.donatrack.donatrack_frontend.controller.donaciones;
 
 import lombok.RequiredArgsConstructor;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.DonacionAsignadaResponseDTO;
-import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.EntidadBeneficiariaResponseDTO;
-import utn.donatrack.donatrack_frontend.services.AsignacionService;
-import utn.donatrack.donatrack_frontend.services.DonacionService;
-import utn.donatrack.donatrack_frontend.services.EntidadService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.DonacionAsignadaResponseDTO;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.DonacionSegmentadaResponseDTO;
+import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.EntidadBeneficiariaResponseDTO;
+import utn.donatrack.donatrack_frontend.services.AsignacionService;
+import utn.donatrack.donatrack_frontend.services.DonacionService;
+import utn.donatrack.donatrack_frontend.services.EntidadService;
 
 import java.util.List;
 
@@ -24,13 +25,24 @@ public class AsignacionController {
 
     @GetMapping("/nueva")
     public String vistaNuevaAsignacion(Model model) {
+        List<EntidadBeneficiariaResponseDTO> entidades = List.of();
         try {
-            List<EntidadBeneficiariaResponseDTO> entidades = entidadService.getAll();
-            model.addAttribute("entidades", entidades != null ? entidades : List.of());
+            List<EntidadBeneficiariaResponseDTO> res = entidadService.getAll();
+            if (res != null) entidades = res;
         } catch (Exception e) {
-            model.addAttribute("entidades", List.of());
-            model.addAttribute("error", "Error al cargar las entidades beneficiarias.");
+            model.addAttribute("error", "No se pudieron obtener las entidades beneficiarias.");
         }
+        model.addAttribute("entidades", entidades);
+
+        List<DonacionSegmentadaResponseDTO> segmentadas = List.of();
+        try {
+            List<DonacionSegmentadaResponseDTO> resSeg = donacionService.getSegmentadasGraphQL(null, null, null, "EN_DEPOSITO");
+            if (resSeg != null) segmentadas = resSeg;
+        } catch (Exception e) {
+
+        }
+        model.addAttribute("segmentadasDisponibles", segmentadas);
+
         return "asignaciones/formulario";
     }
 
@@ -40,56 +52,42 @@ public class AsignacionController {
                                   @RequestParam("idDonacionSegmentada") Long idDonacionSegmentada,
                                   RedirectAttributes redirectAttributes) {
         try {
+            if (idEntidad == null || idNecesidad == null || idDonacionSegmentada == null) {
+                redirectAttributes.addFlashAttribute("error", "Debe seleccionar una Entidad, una Necesidad y una Donación Segmentada válida.");
+                return "redirect:/asignaciones/nueva";
+            }
             asignacionService.asignarDonacionANecesidad(idEntidad, idNecesidad, idDonacionSegmentada);
             redirectAttributes.addFlashAttribute("exito", "¡Donación asignada con éxito a la necesidad!");
             return "redirect:/asignaciones?idEntidad=" + idEntidad;
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Error al realizar la asignación: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "No se pudo realizar la asignación: " + e.getMessage());
             return "redirect:/asignaciones/nueva";
-        }
-    }
-
-    @GetMapping("/agregar-segmentada")
-    public String vistaAgregarSegmentada() {
-        return "asignaciones/agregar-segmentada";
-    }
-
-    @PostMapping("/agregar-segmentada")
-    public String agregarSegmentada(@RequestParam("idDonacionAsignada") Long idDonacionAsignada,
-                                    @RequestParam("idDonacionSegmentada") Long idDonacionSegmentada,
-                                    RedirectAttributes redirectAttributes) {
-        try {
-            asignacionService.agregarSegmentadaAAsignada(idDonacionAsignada, idDonacionSegmentada);
-            redirectAttributes.addFlashAttribute("exito", "¡Donación segmentada agregada a la asignación existente!");
-            return "redirect:/asignaciones";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Error al agregar la donación: " + e.getMessage());
-            return "redirect:/asignaciones/agregar-segmentada";
         }
     }
 
     @GetMapping
     public String listarAsignadasPorEntidad(@RequestParam(value = "idEntidad", required = false) Long idEntidad, Model model) {
+        List<EntidadBeneficiariaResponseDTO> entidades = List.of();
         try {
-            List<EntidadBeneficiariaResponseDTO> entidades = entidadService.getAll();
-            model.addAttribute("entidades", entidades != null ? entidades : List.of());
+            List<EntidadBeneficiariaResponseDTO> res = entidadService.getAll();
+            if (res != null) entidades = res;
         } catch (Exception e) {
-            model.addAttribute("entidades", List.of());
             model.addAttribute("error", "Error al conectar con el servicio de entidades.");
         }
-
+        model.addAttribute("entidades", entidades);
         model.addAttribute("idEntidadSeleccionada", idEntidad);
-        List<DonacionAsignadaResponseDTO> asignadas = List.of();
 
+        List<DonacionAsignadaResponseDTO> asignadas = List.of();
         if (idEntidad != null) {
             try {
-                asignadas = donacionService.getAsignadasPorEntidad(idEntidad);
+                List<DonacionAsignadaResponseDTO> resAsig = donacionService.getAsignadasPorEntidad(idEntidad);
+                if (resAsig != null) asignadas = resAsig;
             } catch (Exception e) {
-                model.addAttribute("error", "Error al obtener asignaciones de la entidad seleccionada.");
+                model.addAttribute("error", "No se pudieron obtener las asignaciones de la entidad seleccionada.");
             }
         }
 
-        model.addAttribute("asignaciones", asignadas != null ? asignadas : List.of());
+        model.addAttribute("asignaciones", asignadas);
         return "donaciones/asignadas";
     }
 }
