@@ -3,7 +3,7 @@
 
 body {
   margin: 0;
-  font: var(--weight-regular) var(--text-md)/var(--leading-base) var(--font-base);
+  font: var(--weight-regular, 400) var(--text-md, 1rem)/var(--leading-base, 1.6) var(--font-base, sans-serif);
   color: var(--color-ink);
   background: var(--color-canvas);
   -webkit-font-smoothing: antialiased;
@@ -20,7 +20,7 @@ h2 { font-size: var(--text-xl); }
 h3 { font-size: var(--text-lg); }
 h4, h5, h6 { font-size: var(--text-md); margin-bottom: var(--space-2); }
 
-p, li, dd { max-width: var(--measure); }
+p, li, dd { max-width: var(--measure, 70ch); }
 td p, td li, th p { max-width: none; }
 
 a {
@@ -30,12 +30,35 @@ a {
   transition: color var(--duration) var(--ease-smooth);
 }
 a:hover {
-  color: var(--color-primary-light);
+  color: var(--color-accent);
 }
 
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* Reglas separadas por navegador para evitar invalidación del bloque entero */
+input::-ms-reveal {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+input::-ms-clear {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/*noinspection CssInvalidPseudoSelector*/
+input::-webkit-contacts-auto-fill-button,
+input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
 }
 
 /* Utilidades de Accesibilidad */
@@ -44,7 +67,8 @@ a:hover {
   left: var(--space-3); top: var(--space-2); z-index: 10;
   padding: var(--space-2) var(--space-3);
   background: var(--color-surface); color: var(--color-primary-dark);
-  border-radius: var(--radius); shadow: var(--shadow-md);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md); /* Corregido: box-shadow */
 }
 
 .sr-only {
@@ -52,9 +76,8 @@ a:hover {
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* Animaciones Keyframes */
+/* Keyframes */
 @keyframes spin { to { transform: rotate(360deg); } }
-
 @keyframes fadeInSlide {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }

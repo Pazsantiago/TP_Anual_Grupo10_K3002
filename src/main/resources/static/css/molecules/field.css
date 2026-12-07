@@ -1,5 +1,8 @@
 .field {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  width: 100%;
 }
 
 .field__label {
@@ -39,8 +42,8 @@
 
 .field__control:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(31, 111, 92, 0.15);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 .field__control[aria-invalid="true"] {
@@ -59,17 +62,41 @@ textarea.field__control {
   resize: vertical;
 }
 
-input[type="file"].field__control {
-  padding-block: var(--space-2);
+/* Envoltura precisa para el botón del ojo de contraseña */
+.field__password-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
 }
 
-.field__error {
-  margin: var(--space-1) 0 0;
-  color: var(--color-error);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+.field__password-wrap .field__control {
+  padding-right: 2.75rem !important;
 }
 
+.field__password-btn {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--color-muted);
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  z-index: 2;
+  opacity: 0.7;
+  transition: opacity var(--duration) var(--ease-smooth);
+}
+
+.field__password-btn:hover {
+  opacity: 1;
+}
+
+/* Opciones tipo Radio / Checkbox */
 .choice {
   display: flex;
   align-items: center;
@@ -81,7 +108,7 @@ input[type="file"].field__control {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
-  accent-color: var(--color-primary);
+  accent-color: var(--color-accent);
 }
 
 .choice label {
@@ -91,8 +118,10 @@ input[type="file"].field__control {
   cursor: pointer;
 }
 
+/* Filas de 2 campos ordenados lado a lado */
 .field-row {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  width: 100%;
 }

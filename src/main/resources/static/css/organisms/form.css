@@ -1,7 +1,8 @@
 .form {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
-    max-width: var(--form-max);
+    max-width: var(--form-max, 42rem);
     width: 100%;
     margin-inline: auto;
 }
@@ -14,25 +15,23 @@
     margin: 0;
     color: var(--color-muted);
     font-size: var(--text-sm);
-    grid-column: 1 / -1;
 }
 
-/* Agrupación del Formulario en Cuadrícula Automática */
+/* El fieldset apila verticalmente de forma limpia sus filas y secciones */
 .fieldset {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
     min-width: 0;
     margin: 0;
-    padding: var(--space-5);
+    padding: var(--space-4);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
 }
 
 .fieldset__legend {
-    grid-column: 1 / -1;
     padding: 0 var(--space-2);
     font-size: var(--text-lg);
     font-weight: var(--weight-bold);
@@ -40,14 +39,5 @@
     border-bottom: 2px solid var(--color-line);
     padding-bottom: var(--space-2);
     margin-bottom: var(--space-2);
-}
-
-/* Campos especiales que deben ocupar todo el ancho (Full Width) */
-textarea,
-.field--full,
-.choice,
-.actions,
-.field-error,
-fieldset > p {
-    grid-column: 1 / -1;
+    width: 100%;
 }

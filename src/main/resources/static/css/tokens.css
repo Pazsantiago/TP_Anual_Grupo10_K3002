@@ -53,6 +53,7 @@
     /* Layout y Ancho de Formulario Expandido */
     --container-max: 72rem;
     --form-max: 56rem;             /* Formulario ancho y cómodo */
+    --measure: 70ch;
     --table-min: 36rem;
     --hit: 44px;
 
