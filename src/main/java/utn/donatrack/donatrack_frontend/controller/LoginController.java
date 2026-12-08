@@ -51,16 +51,17 @@ public class LoginController {
             session.setAttribute("userEmail", usuarioLogueado.getEmail());
             session.setAttribute("idToken", usuarioLogueado.getIdToken().getTokenValue());
 
-            String rolFinal = "ROLE_DONANTE"; // Rol por defecto si no matchea otro
             String infoUsuario = usuarioLogueado.getAuthorities().toString().toUpperCase()
                     + usuarioLogueado.getAttributes().toString().toUpperCase();
 
+            String rolFinal = "ROLE_DONANTE";
             for (RolUsuario rol : RolUsuario.values()) {
                 if (infoUsuario.contains(rol.name())) {
                     rolFinal = "ROLE_" + rol.name();
                     break;
                 }
             }
+
             session.setAttribute("userRol", rolFinal);
 
         }else{
