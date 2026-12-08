@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Controller
-@RequestMapping("/entidades")
+@RequestMapping("/entidadesBeneficiarias")
 @RequiredArgsConstructor
 public class EntidadController {
 
