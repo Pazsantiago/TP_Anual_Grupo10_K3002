@@ -22,6 +22,13 @@ public class EntidadService {
                 .body(new ParameterizedTypeReference<List<EntidadBeneficiariaResponseDTO>>() {});
     }
 
+    public EntidadBeneficiariaResponseDTO getByEmail(String email) {
+        return donacionesRestClient.get()
+                .uri("/api/entidadesBeneficiarias/email?email={email}", email)
+                .retrieve()
+                .body(EntidadBeneficiariaResponseDTO.class);
+    }
+
     public EntidadBeneficiariaResponseDTO getById(Long id) {
         return donacionesRestClient.get()
                 .uri("/api/entidadesBeneficiarias/{id}", id)

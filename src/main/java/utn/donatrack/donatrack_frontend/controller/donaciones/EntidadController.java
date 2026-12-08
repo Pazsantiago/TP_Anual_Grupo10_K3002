@@ -35,11 +35,13 @@ public class EntidadController {
                 entidades = entidadService.getAll();
             } else {
                 String email = (session != null) ? (String) session.getAttribute("userEmail") : null;
-                List<EntidadBeneficiariaResponseDTO> todas = entidadService.getAll();
-                if (email != null && todas != null) {
-                    entidades = todas.stream()
-                            .filter(e -> (e.getCorreoRepresentante() != null && e.getCorreoRepresentante().equalsIgnoreCase(email)))
-                            .toList();
+                if (email != null) {
+                    try {
+                        EntidadBeneficiariaResponseDTO miEntidad = entidadService.getByEmail(email);
+                        entidades = (miEntidad != null) ? List.of(miEntidad) : List.of();
+                    } catch (Exception e) {
+                        entidades = List.of();
+                    }
                 } else {
                     entidades = List.of();
                 }

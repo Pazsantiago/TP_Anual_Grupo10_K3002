@@ -99,11 +99,7 @@ public class AsignacionController {
             String email = (session != null) ? (String) session.getAttribute("userEmail") : null;
             if (email != null) {
                 try {
-                    List<EntidadBeneficiariaResponseDTO> todas = entidadService.getAll();
-                    EntidadBeneficiariaResponseDTO miEntidad = (todas != null) ? todas.stream()
-                                                                                 .filter(e -> (e.getCorreoRepresentante() != null && e.getCorreoRepresentante().equalsIgnoreCase(email)))
-                                                                                 .findFirst().orElse(null) : null;
-
+                    EntidadBeneficiariaResponseDTO miEntidad = entidadService.getByEmail(email);
                     if (miEntidad != null) {
                         idEntidadFinal = miEntidad.getId();
                         session.setAttribute("idEntidad", idEntidadFinal);
