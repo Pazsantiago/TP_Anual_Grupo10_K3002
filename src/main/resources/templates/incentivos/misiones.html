@@ -33,8 +33,9 @@
       </div>
     </section>
 
-    <section class="card" aria-labelledby="titulo-mi-progreso">
-      <h2 id="titulo-mi-progreso">Tu progreso</h2>
+    <section th:if="${session.userRol != null and (#strings.toUpperCase(session.userRol) == 'ADMIN' or #strings.toUpperCase(session.userRol) == 'ROLE_ADMIN')}"
+             class="card" aria-labelledby="titulo-mi-progreso">
+      <h2 id="titulo-mi-progreso">Su progreso</h2>
       <p>Buscá el perfil de un donante para ver su misión actual, cuánto le falta y sus insignias.</p>
       <form class="form" th:action="@{/incentivos/buscar}" method="get">
         <div class="field">

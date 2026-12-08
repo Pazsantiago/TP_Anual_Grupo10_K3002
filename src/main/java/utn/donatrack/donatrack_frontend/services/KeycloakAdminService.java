@@ -53,9 +53,11 @@ public class KeycloakAdminService {
         }
 
         SecurityContextHolder.clearContext();
-        String redirectUri = frontendUrl + "/inicio";
+
+        String finalAppUrl = frontendUrl + "/inicio";
+        String googleLogoutUrl = "https://www.google.com/accounts/Logout?continue=" + URLEncoder.encode("https://appengine.google.com/_ah/logout?continue=" + finalAppUrl, StandardCharsets.UTF_8);
         // Esto lo pusimos porque keycloak exige que el parametro logout_redirect este url-encoded
-        String encodedRedirectUri = URLEncoder.encode(redirectUri, StandardCharsets.UTF_8);
+        String encodedRedirectUri = URLEncoder.encode(googleLogoutUrl, StandardCharsets.UTF_8);
 
         String logoutUrl = String.format(
                 "%s/realms/%s/protocol/openid-connect/logout?client_id=%s&post_logout_redirect_uri=%s",
@@ -71,7 +73,6 @@ public class KeycloakAdminService {
 
         return logoutUrl;
     }
-
     public String obtenerTokenUsuario(String email, String password) {
         String tokenUrl = keycloakServerUrl + "/realms/" + realm + "/protocol/openid-connect/token";
 
