@@ -12,7 +12,7 @@ import java.util.Optional;
 @Repository
 public interface RepoDonantes extends JpaRepository<Donante, Long> {
     @Query("SELECT DISTINCT d FROM Donante d " +
-            "WHERE LOWER(TRIM(m.correoUsuario)) = LOWER(TRIM(:correo))")
+            "WHERE LOWER(TRIM(d.correoUsuario)) = LOWER(TRIM(:correo))")
     Optional<Donante> buscarPorCorreoIgnoreCase(@Param("correo") String correo);
 
     List<Donante> findByMediosDeContactoCorreoElectronicoIn(List<String> correos);
