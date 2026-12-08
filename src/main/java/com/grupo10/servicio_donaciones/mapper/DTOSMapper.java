@@ -288,7 +288,7 @@ public class DTOSMapper {
                             .collect(Collectors.toList())
             );
         }
-
+        donante.setCorreoUsuario(dto.getCorreoUsuario());
         return donante;
     }
 
@@ -412,7 +412,7 @@ public class DTOSMapper {
                             .collect(Collectors.toList())
             );
         }
-
+        entidad.setCorreoUsuario(dto.getCorreoUsuario());
         return entidad;
     }
 }

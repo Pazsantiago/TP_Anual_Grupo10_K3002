@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 public class DonanteRequestDTO {
     private List<DonacionRequestDTO> donaciones = new ArrayList<>();
+    private String correoUsuario;
     private PersonaRequestDTO persona;
     private List<MedioContactoRequestDTO> mediosDeContacto = new ArrayList<>();
 

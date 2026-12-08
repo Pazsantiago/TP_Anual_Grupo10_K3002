@@ -20,6 +20,7 @@ public class EntidadBeneficiaria {
     private String razonSocial;
     private String telefono;
     private String correoRepresentante;
+    private String correoUsuario;
     private String direccion;
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE}, mappedBy = "entidadBeneficiaria")
     private List<Necesidad> necesidades = new ArrayList<>();
@@ -50,7 +51,7 @@ public class EntidadBeneficiaria {
         necesidades.add(necesidad);
         necesidad.setEntidadBeneficiaria(this);
     }
-    
+
 
     public void eliminarNecesidadActual(Long idNecesidad) {
         necesidades.removeIf(n -> n.getId().equals(idNecesidad));

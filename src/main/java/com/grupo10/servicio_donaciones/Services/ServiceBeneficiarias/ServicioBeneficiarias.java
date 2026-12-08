@@ -31,6 +31,13 @@ public class ServicioBeneficiarias {
         return result;
     }
 
+    public EntidadBeneficiaria getEntidadByEmail(String email) {
+        log.info("Conectando a la BD para buscar entidad beneficiaria por email: {}", email);
+        EntidadBeneficiaria result = repoBeneficiarias.findByCorreoUsuarioIgnoreCase(email).orElse(null);
+        log.info("Búsqueda de entidad beneficiaria por email finalizada en la BD.");
+        return result;
+    }
+
     public EntidadBeneficiaria getEntidadById(Long idEntidad) {
         log.info("Conectando a la BD para buscar entidad beneficiaria por ID: {}", idEntidad);
         EntidadBeneficiaria result = repoBeneficiarias.findById(idEntidad).orElse(null);

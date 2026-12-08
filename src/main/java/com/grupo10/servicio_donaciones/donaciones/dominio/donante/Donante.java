@@ -23,6 +23,7 @@ public class Donante {
     @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     @JoinColumn(name = "id_persona")
     private Persona persona;
+    private String correoUsuario;
     @OneToMany(mappedBy = "donante", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     private List<MedioContacto> mediosDeContacto = new ArrayList<>();
     private LocalDateTime ultimaInteraccion = LocalDateTime.now();

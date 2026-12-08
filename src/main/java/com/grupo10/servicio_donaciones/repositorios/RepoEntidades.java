@@ -13,6 +13,10 @@ import java.util.Optional;
 
 @Repository
 public interface RepoEntidades extends JpaRepository<EntidadBeneficiaria, Long> {
+    @Query("SELECT e FROM EntidadBeneficiaria e " +
+            "WHERE LOWER(TRIM(e.correoUsuario)) = LOWER(TRIM(:correo))")
+    Optional<EntidadBeneficiaria> findByCorreoUsuarioIgnoreCase(@Param("correo") String correo);
+
     @Query("SELECT n FROM Necesidad n " + "JOIN FETCH n.entidadBeneficiaria " + " where n.entidadBeneficiaria.id = :idEntidad")
     List<Necesidad> findNecesidades(@Param("idEntidad") Long idEntidad);
 

@@ -14,6 +14,7 @@ public class EntidadBeneficiariaRequestDTO {
     private String razonSocial;
     private String telefono;
     private String correoRepresentante;
+    private String correoUsuario;
     private String direccion;
     private List<NecesidadRequestDTO> necesidades = new ArrayList<>();
 

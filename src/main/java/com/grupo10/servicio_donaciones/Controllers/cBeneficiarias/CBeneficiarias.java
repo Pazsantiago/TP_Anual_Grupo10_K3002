@@ -61,6 +61,20 @@ public class CBeneficiarias {
         }
     }
 
+    // READ - Obtener entidad por email
+    @GetMapping("/email")
+    public ResponseEntity<?> getPersonaByEmail(@RequestParam("email") String email) {
+        try {
+            log.info("Iniciando búsqueda de entidad por email: {}", email);
+            var result = mapper.deDominioAResponse(servicioBeneficiarias.getEntidadByEmail(email));
+            log.info("Entidad con email {} obtenido exitosamente.", email);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            log.error("Error al obtener entidad por email {}: {}", email, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
     // READ - Obtener una Entidad Beneficiaria por id
     @GetMapping("/{idEntidad}")
     public ResponseEntity<?> getEntidadById(@PathVariable Long idEntidad) {
