@@ -2,16 +2,16 @@ package utn.donatrack.donatrack_frontend.controller.donaciones;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.EntidadBeneficiariaRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.NecesidadRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.SubcategoriaRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.EntidadBeneficiariaResponseDTO;
-import utn.donatrack.donatrack_frontend.services.EntidadService;
 import utn.donatrack.donatrack_frontend.services.KeycloakAdminService;
+import utn.donatrack.donatrack_frontend.services.EntidadService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,9 +25,25 @@ public class EntidadController {
     private final EntidadService entidadService;
 
     @GetMapping
-    public String listar(Model model) {
+    public String listar(HttpSession session, Model model) {
+        Object rolObj = (session != null) ? session.getAttribute("userRol") : null;
+        boolean esAdmin = rolObj != null && rolObj.toString().contains("ADMIN");
+
         try {
-            List<EntidadBeneficiariaResponseDTO> entidades = entidadService.getAll();
+            List<EntidadBeneficiariaResponseDTO> entidades;
+            if (esAdmin) {
+                entidades = entidadService.getAll();
+            } else {
+                String email = (session != null) ? (String) session.getAttribute("userEmail") : null;
+                List<EntidadBeneficiariaResponseDTO> todas = entidadService.getAll();
+                if (email != null && todas != null) {
+                    entidades = todas.stream()
+                            .filter(e -> (e.getCorreoRepresentante() != null && e.getCorreoRepresentante().equalsIgnoreCase(email)))
+                            .toList();
+                } else {
+                    entidades = List.of();
+                }
+            }
             model.addAttribute("entidades", entidades != null ? entidades : List.of());
         } catch (Exception e) {
             model.addAttribute("entidades", List.of());
@@ -66,10 +82,10 @@ public class EntidadController {
             }
 
             redirectAttributes.addFlashAttribute("exito", "¡Entidad registrada con éxito!");
-            return "redirect:/entidades";
+            return "redirect:/entidadesBeneficiarias";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error al registrar la entidad: " + e.getMessage());
-            return "redirect:/entidades/nueva";
+            return "redirect:/entidadesBeneficiarias/nueva";
         }
     }
 
@@ -81,6 +97,6 @@ public class EntidadController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error al eliminar entidad: " + e.getMessage());
         }
-        return "redirect:/entidades";
+        return "redirect:/entidadesBeneficiarias";
     }
 }

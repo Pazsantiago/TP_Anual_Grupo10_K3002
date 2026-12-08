@@ -1,10 +1,7 @@
 package utn.donatrack.donatrack_frontend.controller.donaciones;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.NecesidadRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.PeriodoRequestDTO;
 import utn.donatrack.donatrack_frontend.client.dto.donaciones.request.SubcategoriaRequestDTO;
@@ -13,6 +10,10 @@ import utn.donatrack.donatrack_frontend.client.dto.donaciones.response.Necesidad
 import utn.donatrack.donatrack_frontend.services.CategoriaService;
 import utn.donatrack.donatrack_frontend.services.EntidadService;
 import utn.donatrack.donatrack_frontend.services.NecesidadService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
@@ -26,24 +27,62 @@ public class NecesidadController {
     private final CategoriaService categoriaService;
 
     @GetMapping
-    public String listarPorEntidad(@RequestParam(value = "idEntidad", required = false) Long idEntidad, Model model) {
-        try {
-            List<EntidadBeneficiariaResponseDTO> entidades = entidadService.getAll();
-            model.addAttribute("entidades", entidades != null ? entidades : List.of());
-        } catch (Exception e) {
-            model.addAttribute("entidades", List.of());
+    public String listarPorEntidad(
+            @RequestParam(value = "idEntidad", required = false) Long idEntidadParam,
+            HttpSession session,
+            Model model) {
+
+        Object rolObj = (session != null) ? session.getAttribute("userRol") : null;
+        boolean esAdmin = rolObj != null && rolObj.toString().contains("ADMIN");
+        Long idEntidadFinal = null;
+
+        if (esAdmin) {
+            if (idEntidadParam != null) {
+                idEntidadFinal = idEntidadParam;
+                session.setAttribute("idEntidad", idEntidadFinal);
+            } else if (session != null && session.getAttribute("idEntidad") != null) {
+                idEntidadFinal = (Long) session.getAttribute("idEntidad");
+            }
+
+            try {
+                List<EntidadBeneficiariaResponseDTO> todas = entidadService.getAll();
+                model.addAttribute("entidades", todas != null ? todas : List.of());
+            } catch (Exception e) {
+                model.addAttribute("entidades", List.of());
+                model.addAttribute("error", "Error al cargar entidades.");
+            }
+        } else {
+            String email = (session != null) ? (String) session.getAttribute("userEmail") : null;
+            if (email != null) {
+                try {
+                    List<EntidadBeneficiariaResponseDTO> todas = entidadService.getAll();
+                    EntidadBeneficiariaResponseDTO miEntidad = (todas != null) ? todas.stream()
+                                                                                 .filter(e -> (e.getCorreoRepresentante() != null && e.getCorreoRepresentante().equalsIgnoreCase(email)))
+                                                                                 .findFirst().orElse(null) : null;
+
+                    if (miEntidad != null) {
+                        idEntidadFinal = miEntidad.getId();
+                        session.setAttribute("idEntidad", idEntidadFinal);
+                        model.addAttribute("entidades", List.of(miEntidad));
+                    }
+                } catch (Exception e) {
+                    model.addAttribute("error", "Error al obtener datos de tu entidad.");
+                }
+            }
         }
 
-        model.addAttribute("idEntidadSeleccionada", idEntidad);
+        model.addAttribute("idEntidadSeleccionada", idEntidadFinal);
 
-        if (idEntidad != null) {
+        if (idEntidadFinal != null) {
             try {
-                List<NecesidadResponseDTO> necesidades = necesidadService.getByEntidad(idEntidad);
+                List<NecesidadResponseDTO> necesidades = necesidadService.getByEntidad(idEntidadFinal);
                 model.addAttribute("necesidades", necesidades != null ? necesidades : List.of());
             } catch (Exception e) {
                 model.addAttribute("error", "Error al obtener las necesidades de la entidad.");
                 model.addAttribute("necesidades", List.of());
             }
+        } else {
+            model.addAttribute("necesidades", List.of());
         }
         return "necesidades/lista";
     }
