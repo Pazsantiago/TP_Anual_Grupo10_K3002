@@ -1,3 +1,10 @@
 spring:
   application:
     name: servicio_incentivos
+management:
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+      headers:
+        Authorization: ${OTLP_AUTH:}
+
