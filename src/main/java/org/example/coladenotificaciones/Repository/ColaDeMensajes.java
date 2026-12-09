@@ -5,10 +5,11 @@ import org.springframework.stereotype.Repository;
 
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedDeque;
 
 @Repository
 public class ColaDeMensajes {
-    private Queue<NotificacionRequestDTO> cola_de_mensajes = new LinkedList<>();
+    private Queue<NotificacionRequestDTO> cola_de_mensajes = new ConcurrentLinkedDeque<>();
 
     public Integer listarCantidadMensajes(){
         return cola_de_mensajes.size();
