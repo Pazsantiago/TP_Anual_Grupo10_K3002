@@ -100,7 +100,7 @@ public class DonanteController {
 
     @GetMapping("/importador")
     public String vistaImportar() {
-        return "donantes/importador";
+        return "donantes/importar";
     }
 
     @PostMapping("/importador")
@@ -113,7 +113,7 @@ public class DonanteController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error al procesar archivo CSV: " + e.getMessage());
         }
-        return "redirect:/donantes/importador";
+        return "redirect:/donantes/importar";
     }
 
     private DonanteRequestDTO crearDonanteDTOBase(String tipo) {
