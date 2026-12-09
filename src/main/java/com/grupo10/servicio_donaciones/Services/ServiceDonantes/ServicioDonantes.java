@@ -156,7 +156,7 @@ public class ServicioDonantes {
         comunicador.enviarCredenciales(
                 clave,
                 nombre,
-                donante.obtenerContactoPredeterminado().getCorreoElectronico(),
+                targetEmail,
                 donante.obtenerContactoPredeterminado().getTelefono(),
                 donante.obtenerContactoPredeterminado().getTipo(),
                 TipoEvento.USUARIO_CREADO, restClientMensajes
