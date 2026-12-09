@@ -1,6 +1,6 @@
 spring:
   application:
-    name: servicio-donaciones
+    name: ${SERVICE_NAME:servicio-donaciones}
   servlet:
     multipart:
       max-file-size: 10MB
