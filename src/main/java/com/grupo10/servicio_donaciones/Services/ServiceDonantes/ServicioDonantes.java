@@ -176,6 +176,7 @@ public class ServicioDonantes {
 
             for (Donante donante : importados) {
                 crearUsuarioKeycloak(donante, donante.obtenerContactoPredeterminado().getCorreoElectronico());
+                comunicador.enviarDonante(donante, restClientIncentivos);
             }
 
             log.info("Conectando a la BD para realizar conteo final de donantes...");
