@@ -54,6 +54,7 @@ public class Importador {
     public Donante setearDonante(String[] fila) {
         Donante donante = new Donante();
         MedioContacto medioDeContacto = new MedioContacto();
+        medioDeContacto.setTipo(MedioNotificacion.EMAIL);
         medioDeContacto.setCorreoElectronico(fila[4]);
         medioDeContacto.setTelefono(fila[5]);
         medioDeContacto.setEsPredeterminado(true);
@@ -70,6 +71,7 @@ public class Importador {
             PersonaJuridica nuevo = new PersonaJuridica(doc, null, fila[3], null, null, new ArrayList<>());
             donante.setPersona(nuevo);
         }
+        medioDeContacto.setDonante(donante);
         return donante;
     }
 
