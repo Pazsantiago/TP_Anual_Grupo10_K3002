@@ -39,7 +39,7 @@ public class MensajesService {
 
 
     public void enviarMensajes(){
-        while(cola_de_mensajes.listarCantidadMensajes() > 0) {
+        while (cola_de_mensajes.listarCantidadMensajes() > 0) {
             NotificacionRequestDTO mensajePorEnviar = cola_de_mensajes.eliminarMensajeDeLaCola();
             try {
                 restClientNotificaciones
@@ -49,12 +49,16 @@ public class MensajesService {
                         .retrieve()
                         .toBodilessEntity();
                 log.info("Mensaje enviado exitosamente");
+            } catch (org.springframework.web.client.RestClientResponseException ex) {
+                log.error("Error HTTP al notificar. Status: {}, Respuesta: {}",
+                        ex.getStatusCode(), ex.getResponseBodyAsString(), ex);
+                guardarMensaje(mensajePorEnviar);
+                break;
             } catch (Exception ex) {
-                log.info("Ha ocurrido un error al enviar la notificación");
+                log.error("Error al enviar notificación a través del RestClient: {}", ex.getMessage(), ex);
                 guardarMensaje(mensajePorEnviar);
                 break;
             }
-
         }
     }
 }
