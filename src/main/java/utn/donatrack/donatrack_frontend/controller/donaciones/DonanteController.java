@@ -93,7 +93,7 @@ public class DonanteController {
                            RedirectAttributes redirectAttributes) {
         try {
             String email = (String) session.getAttribute("email");
-            keycloakAdminService.borrarUsuario(email);
+            keycloakAdminService.eliminarUsuarioEnKeycloak(email);
             donanteService.delete(id);
             redirectAttributes.addFlashAttribute("exito", "Donante eliminado correctamente.");
         } catch (Exception e) {

@@ -93,8 +93,12 @@ public class EntidadController {
     }
 
     @PostMapping("/eliminar")
-    public String eliminar(@RequestParam("id") Long id, RedirectAttributes redirectAttributes) {
+    public String eliminar(@RequestParam("id") Long id,
+                           HttpSession session,
+                           RedirectAttributes redirectAttributes) {
         try {
+            String email =  (session != null) ? (String) session.getAttribute("userEmail") : null;
+            keycloakAdminService.eliminarUsuarioEnKeycloak(email);
             entidadService.delete(id);
             redirectAttributes.addFlashAttribute("exito", "Entidad eliminada correctamente.");
         } catch (Exception e) {
