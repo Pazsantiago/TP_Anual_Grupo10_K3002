@@ -63,7 +63,7 @@ public class DonanteService {
 
     public void importarMasivoCsv(MultiValueMap<String, Object> body) {
         donacionesRestClient.post()
-                .uri("/importador")
+                .uri("/api/donantes/importador")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(body)
                 .retrieve()

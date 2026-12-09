@@ -117,7 +117,7 @@ public class DonanteController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error al procesar archivo CSV: " + e.getMessage());
         }
-        return "redirect:/donantes/importar";
+        return "redirect:/donantes/importador";
     }
 
     private DonanteRequestDTO crearDonanteDTOBase(String tipo) {

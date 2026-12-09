@@ -7,7 +7,16 @@ body {
   color: var(--color-ink);
   background: var(--color-canvas);
   -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
 
 h1, h2, h3, h4, h5, h6 {
   line-height: var(--leading-tight);
