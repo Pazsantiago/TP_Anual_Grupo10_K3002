@@ -16,18 +16,24 @@ public class RestClientNotificacionConfig {
         @Value("${conexiones.servicio-notificaciones}")
         private String urlNotificaciones;
 
+        @Value("${internal.secret}")
+        private String internalSecret;
+        
         @Bean
         @Qualifier("restClientNotificaciones")
         public RestClient restClient() {
                 return RestClient.builder()
                         .baseUrl(urlNotificaciones)
                         .requestInterceptor((request, body, execution) -> {
-                                Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-                                if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
-                                        request.getHeaders().set(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue());
-                                }
+                            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-                                return execution.execute(request, body);
+                            if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
+                                request.getHeaders().set(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue());
+                            } else {
+                                request.getHeaders().set("X-Internal-Secret", internalSecret);
+                            }
+
+                            return execution.execute(request, body);
                         })
                         .build();
         }

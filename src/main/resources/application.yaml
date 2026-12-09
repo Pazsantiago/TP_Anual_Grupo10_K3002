@@ -34,6 +34,9 @@ keycloak:
     username: ${ADMIN_USERNAME}
     password: ${ADMIN_PASSWORD}
 
+internal:
+  secret: ${INTERNAL_SECRET:secret}
+
 server:
   PORT: ${PORT:8082}
 
