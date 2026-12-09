@@ -3,6 +3,7 @@ package utn.donatrack.donatrack_frontend.services;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -170,5 +171,43 @@ public class KeycloakAdminService {
             System.err.println("No se pudo asignar el rol en Keycloak: " + e.getMessage());
         }
     }
+
+    public void eliminarUsuarioEnKeycloak(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+
+        try {
+            String adminToken = obtenerAdminToken();
+
+            String emailEncoded = URLEncoder.encode(email, StandardCharsets.UTF_8);
+            String searchUserUrl = keycloakServerUrl
+                    + "/admin/realms/" + realm + "/users?email=" + emailEncoded;
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setBearerAuth(adminToken);
+            HttpEntity<Void> request = new HttpEntity<>(headers);
+
+            ResponseEntity<List<Map<String, Object>>> userResponse = restTemplate.exchange(
+                    searchUserUrl,
+                    HttpMethod.GET,
+                    request,
+                    new ParameterizedTypeReference<List<Map<String, Object>>>() {}
+            );
+
+            if (userResponse.getBody() != null && !userResponse.getBody().isEmpty()) {
+                Map<String, Object> usuario = userResponse.getBody().get(0);
+                String userId = (String) usuario.get("id");
+
+                String deleteUserUrl = keycloakServerUrl
+                        + "/admin/realms/" + realm + "/users/" + userId;
+
+                restTemplate.exchange(deleteUserUrl, HttpMethod.DELETE, request, String.class);
+            }
+        } catch (Exception e) {
+
+        }
+    }
+
 }
 

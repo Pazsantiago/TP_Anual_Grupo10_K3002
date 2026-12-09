@@ -88,8 +88,12 @@ public class DonanteController {
     }
 
     @PostMapping("/eliminar")
-    public String eliminar(@RequestParam("id") Long id, RedirectAttributes redirectAttributes) {
+    public String eliminar(@RequestParam("id") Long id,
+                           HttpSession session,
+                           RedirectAttributes redirectAttributes) {
         try {
+            String email = (String) session.getAttribute("email");
+            keycloakAdminService.borrarUsuario(email);
             donanteService.delete(id);
             redirectAttributes.addFlashAttribute("exito", "Donante eliminado correctamente.");
         } catch (Exception e) {
