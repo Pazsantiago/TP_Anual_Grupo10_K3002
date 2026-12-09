@@ -43,7 +43,7 @@ public class EntidadController {
                         entidades = List.of();
                     }
                 } else {
-                    entidades = List.of();
+                    entidades = entidadService.getAll();
                 }
             }
             model.addAttribute("entidades", entidades != null ? entidades : List.of());
