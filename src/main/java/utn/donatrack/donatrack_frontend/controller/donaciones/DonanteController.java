@@ -55,7 +55,7 @@ public class DonanteController {
             @RequestParam(value = "password", required = false) String password,
             RedirectAttributes redirectAttributes) {
         try {
-            configurarMedioContactoDefault(donanteDTO, email);
+            donanteDTO.setCorreoUsuario(email);
             donanteService.create(donanteDTO);
 
             if (password != null && !password.isBlank()) {
@@ -77,7 +77,7 @@ public class DonanteController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
         try {
-            configurarMedioContactoDefault(donanteDTO, email);
+            donanteDTO.setCorreoUsuario(email);
             donanteService.createByAdmin(donanteDTO, email);
             redirectAttributes.addFlashAttribute("exito", "Donante registrado por administrador con éxito.");
             return "redirect:/";
@@ -130,20 +130,5 @@ public class DonanteController {
         contactoDTO.setTipo(MedioNotificacion.EMAIL);
         donanteDTO.setMediosDeContacto(new ArrayList<>(List.of(contactoDTO)));
         return donanteDTO;
-    }
-
-    private void configurarMedioContactoDefault(DonanteRequestDTO donanteDTO, String email) {
-        if (donanteDTO.getMediosDeContacto() == null || donanteDTO.getMediosDeContacto().isEmpty()) {
-            donanteDTO.setMediosDeContacto(new ArrayList<>(List.of(new MedioContactoRequestDTO())));
-        }
-
-        MedioContactoRequestDTO contacto = donanteDTO.getMediosDeContacto().get(0);
-        if (contacto.getCorreoElectronico() == null || contacto.getCorreoElectronico().isBlank()) {
-            contacto.setCorreoElectronico(email);
-        }
-        contacto.setEsPredeterminado(true);
-        if (contacto.getTipo() == null) {
-            contacto.setTipo(MedioNotificacion.EMAIL);
-        }
     }
 }

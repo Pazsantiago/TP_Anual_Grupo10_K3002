@@ -77,6 +77,7 @@ public class EntidadController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
         try {
+            entidadDTO.setCorreoUsuario(email);
             entidadService.create(entidadDTO);
 
             if (password != null && !password.isBlank()) {

@@ -13,6 +13,7 @@ import java.util.List;
 public class DonanteRequestDTO {
     private List<DonacionRequestDTO> donaciones = new ArrayList<>();
     private PersonaRequestDTO persona;
+    private String correoUsuario;
     private List<MedioContactoRequestDTO> mediosDeContacto = new ArrayList<>();
 
 }
