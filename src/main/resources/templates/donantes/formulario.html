@@ -137,6 +137,15 @@
                         </select>
                     </div>
                     <div class="field">
+                        <label class="field__label" for="correoContacto">Correo electrónico de contacto</label>
+                        <input class="field__control"
+                               id="correoContacto"
+                               name="mediosDeContacto[0].correoElectronico"
+                               type="email"
+                               required
+                               placeholder="contacto@ejemplo.com">
+                    </div>
+                    <div class="field">
                         <label class="field__label" for="telContactoInput">Teléfono de Contacto</label>
                         <input class="field__control" id="telContactoInput" type="text" th:field="*{mediosDeContacto[0].telefono}" placeholder="+54 11 5555-5555"/>
                     </div>
