@@ -156,7 +156,7 @@ public class ServicioDonantes {
         comunicador.enviarCredenciales(
                 clave,
                 nombre,
-                targetEmail,
+                donante.obtenerContactoPredeterminado().getCorreoElectronico(),
                 donante.obtenerContactoPredeterminado().getTelefono(),
                 donante.obtenerContactoPredeterminado().getTipo(),
                 TipoEvento.USUARIO_CREADO, restClientMensajes
@@ -175,7 +175,7 @@ public class ServicioDonantes {
             log.info("Donantes guardados en la BD con éxito.");
 
             for (Donante donante : importados) {
-                crearUsuarioKeycloak(donante, null);
+                crearUsuarioKeycloak(donante, donante.obtenerContactoPredeterminado().getCorreoElectronico());
             }
 
             log.info("Conectando a la BD para realizar conteo final de donantes...");
