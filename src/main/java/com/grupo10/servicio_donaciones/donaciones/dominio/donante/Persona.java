@@ -14,7 +14,7 @@ import lombok.Setter;
 public class Persona {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "persona_seq")
-    @SequenceGenerator(name = "persona_seq", sequenceName = "persona_id_seq", allocationSize = 50)
+    @SequenceGenerator(name = "persona_seq", sequenceName = "persona_id_seq", allocationSize = 100)
     private Long id;
     @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     private Documento documento;

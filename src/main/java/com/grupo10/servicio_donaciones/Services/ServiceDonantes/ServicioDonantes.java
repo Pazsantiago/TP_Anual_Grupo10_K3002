@@ -181,7 +181,8 @@ public class ServicioDonantes {
                 log.info("Guardando {} donantes en la BD por lotes...", importados.size());
                 guardarPorLotes(importados);
                 log.info("Archivo importado correctamente - Cantidad de registros creados: {}", ((repoDonantes.count()) - cantDonantesAnteriores));
-                procesarIntegracionesExternas(importados);
+                new Thread(() -> procesarKeycloak(importados)).start();
+                new Thread(() -> notificarIncentivos(importados)).start();
             }
         } catch (Exception e) {
             log.error("Error al procesar la importación masiva de CSV", e);
@@ -189,7 +190,7 @@ public class ServicioDonantes {
     }
 
     public void guardarPorLotes(List<Donante> importados) {
-        int batchSize = 200;
+        int batchSize = 500;
         for (int i = 0; i < importados.size(); i += batchSize) {
             int fin = Math.min(i + batchSize, importados.size());
             List<Donante> lote = importados.subList(i, fin);
@@ -200,13 +201,22 @@ public class ServicioDonantes {
         }
     }
 
-    private void procesarIntegracionesExternas(List<Donante> donantes) {
+    private void procesarKeycloak(List<Donante> donantes) {
         for (Donante donante : donantes) {
             try {
                 crearUsuarioKeycloak(donante, donante.obtenerContactoPredeterminado().getCorreoElectronico());
+            } catch (Exception ex) {
+                log.error("Error Keycloak para donante {}: {}", donante.getId(), ex.getMessage());
+            }
+        }
+    }
+
+    private void notificarIncentivos(List<Donante> donantes) {
+        for (Donante donante : donantes) {
+            try {
                 comunicador.enviarDonante(donante, restClientIncentivos);
             } catch (Exception ex) {
-                log.error("Error procesando integración para el donante: {}", donante.getId(), ex);
+                log.error("Error Incentivos para donante {}: {}", donante.getId(), ex.getMessage());
             }
         }
     }

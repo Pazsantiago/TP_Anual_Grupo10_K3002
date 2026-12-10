@@ -22,7 +22,7 @@ spring:
       hibernate:
         default_schema: public
         jdbc:
-          batch_size: 500
+          batch_size: 1000
         order_inserts: true
         order_updates: true
     database-platform: org.hibernate.dialect.PostgreSQLDialect

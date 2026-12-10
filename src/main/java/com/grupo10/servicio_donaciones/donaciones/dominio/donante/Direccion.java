@@ -12,7 +12,7 @@ import lombok.Setter;
 public class Direccion {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "direccion_seq")
-    @SequenceGenerator(name = "direccion_seq", sequenceName = "direccion_id_seq", allocationSize = 50)
+    @SequenceGenerator(name = "direccion_seq", sequenceName = "direccion_id_seq", allocationSize = 100)
     private Long id;
     private String calle;
     private Integer altura;

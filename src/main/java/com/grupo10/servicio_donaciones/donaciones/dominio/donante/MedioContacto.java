@@ -15,7 +15,7 @@ import lombok.ToString;
 public class MedioContacto {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "medio_contacto_seq")
-    @SequenceGenerator(name = "medio_contacto_seq", sequenceName = "medio_contacto_id_seq", allocationSize = 50)
+    @SequenceGenerator(name = "medio_contacto_seq", sequenceName = "medio_contacto_id_seq", allocationSize = 100)
     private Long id;
     @Enumerated(EnumType.STRING)
     private MedioNotificacion tipo;
