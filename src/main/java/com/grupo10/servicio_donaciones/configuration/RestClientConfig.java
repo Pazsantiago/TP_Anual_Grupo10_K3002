@@ -51,7 +51,7 @@ public class RestClientConfig {
                     if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
                         request.getHeaders().set(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue());
                     } else {
-                        String adminToken = keycloakAdminService.obtenerAdminToken();
+                        String adminToken = keycloakAdminService.obtenerTokenServicios();
                         if (adminToken != null) {
                             request.getHeaders().set(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken);
                         }

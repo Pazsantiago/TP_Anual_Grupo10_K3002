@@ -33,6 +33,23 @@ public class KeycloakAdminService {
     @Value("${keycloak.admin.password:admin}")
     private String adminPassword;
 
+    public String obtenerTokenServicios() {
+        String tokenUrl = keycloakServerUrl + "/realms/" + realm + "/protocol/openid-connect/token";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+        body.add("client_id", adminClientId);
+        body.add("grant_type", "password");
+        body.add("username", adminUsername);
+        body.add("password", adminPassword);
+
+        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
+        ResponseEntity<Map> response = restTemplate.postForEntity(tokenUrl, request, Map.class);
+
+        return (String) response.getBody().get("access_token");
+    }
+
     public String obtenerAdminToken() {
         String tokenUrl = keycloakServerUrl + "/realms/master/protocol/openid-connect/token";
 
