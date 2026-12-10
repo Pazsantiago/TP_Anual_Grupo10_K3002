@@ -167,6 +167,7 @@ public class ServicioDonantes {
     }
 
     @Async
+    @Transactional
     public void importarCSV(List<Donante> donantes) {
         try {
             log.info("Conectando a la BD para consultar la cantidad actual de donantes...");
@@ -176,8 +177,6 @@ public class ServicioDonantes {
                 log.info("Conectando a la BD para guardar los donantes importados desde CSV...");
                 this.repoDonantes.saveAll(importados);
                 log.info("Donantes guardados en la BD con éxito.");
-
-
                 log.info("Archivo importado correctamente - Cantidad de registros creados: {}", ((repoDonantes.count()) - cantDonantesAnteriores));
                 procesarIntegracionesExternas(importados);
             }

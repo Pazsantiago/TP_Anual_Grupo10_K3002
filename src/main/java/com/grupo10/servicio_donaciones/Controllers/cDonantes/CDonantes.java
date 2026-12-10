@@ -120,7 +120,6 @@ public class CDonantes {
             }
             List<Donante> donantesDelCsv = servicioDonantes.iniciarImportacionCSV(archivo);
             servicioDonantes.importarCSV(donantesDelCsv);
-            log.info("Importación de archivo CSV procesada exitosamente.");
             return ResponseEntity.ok().build();
         } catch (Exception e) {
             log.error("Error durante la importación CSV: {}", e.getMessage());
