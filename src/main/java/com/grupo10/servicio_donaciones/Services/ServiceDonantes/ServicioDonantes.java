@@ -171,6 +171,7 @@ public class ServicioDonantes {
     }
 
     @Async
+    @Transactional
     public void importarCSV(List<Donante> donantes) {
         try {
             log.info("Conectando a la BD para consultar la cantidad actual de donantes...");
@@ -187,7 +188,6 @@ public class ServicioDonantes {
         }
     }
 
-    @Transactional
     public void guardarPorLotes(List<Donante> importados) {
         int batchSize = 200;
         for (int i = 0; i < importados.size(); i += batchSize) {
