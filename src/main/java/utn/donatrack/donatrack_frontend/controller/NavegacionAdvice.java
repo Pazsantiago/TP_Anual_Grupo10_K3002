@@ -58,8 +58,8 @@ public class NavegacionAdvice {
 
             case "CHOFER":
                 return List.of(
-                        new NavItem("ruta", "Mi Ruta de Entrega", "/ruta", "Consultar hoja de ruta e iniciar recorrido."),
-                        new NavItem("inicio-ruta", "Inicio de ruta", "/rutas/iniciar", "Confirmar inicio de ruta.")
+                        new NavItem("ruta", "Mi Ruta de Entrega", "/logistica/ruta", "Consultar hoja de ruta e iniciar recorrido."),
+                        new NavItem("inicio-ruta", "Inicio de ruta", "/logistica/ruta/iniciar", "Confirmar inicio de ruta.")
                 );
 
             default:

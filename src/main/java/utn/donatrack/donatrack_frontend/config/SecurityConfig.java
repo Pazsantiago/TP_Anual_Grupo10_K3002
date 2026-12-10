@@ -29,8 +29,8 @@ public class SecurityConfig {
                         // Rutas públicas accesibles por cualquiera
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/error/**", "/login", "/logout", "/login/callback", "/", "/inicio", "/galeria", "/mapa", "/legal", "/donantes/nuevo", "/entidadesBeneficiarias/nueva").permitAll()
                         // Permisos con Rol
-                        .requestMatchers("/ruta", "/ruta/iniciar").hasRole("CHOFER")
-                        .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones").hasAnyRole("ENTIDAD", "DONANTE")
+                        .requestMatchers("/logistica/ruta", "/logistica/ruta/iniciar").hasAnyRole("CHOFER", "ADMIN")
+                        .requestMatchers("/logistica/seguimiento", "/logistica/seguimiento/ubicaciones").hasAnyRole("ENTIDAD", "DONANTE", "ADMIN")
                         .requestMatchers("/incentivos/misiones").hasAnyRole("DONANTE", "ADMIN")
                         .requestMatchers("/incentivos/perfil-donante", "/incentivos/donantes/{id:[0-9]+}").hasAnyRole("DONANTE", "ADMIN")
                         .requestMatchers("/donaciones", "/donaciones/segmentadas").hasAnyRole("DONANTE", "ADMIN")
