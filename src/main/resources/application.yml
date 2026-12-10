@@ -18,16 +18,15 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-      jdbc:
-        batch_size: 500
-      order_inserts: true
-      order_updates: true
     properties:
       hibernate:
         default_schema: public
+        jdbc:
+          batch_size: 500
+        order_inserts: true
+        order_updates: true
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: true
-
+    show-sql: false
   security:
     oauth2:
       resourceserver:
