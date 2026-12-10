@@ -13,7 +13,7 @@
     <div th:replace="~{fragments/molecules :: mensajes}"></div>
     <p class="banner banner--error" role="alert" th:if="${error}" th:text="${error}"></p>
 
-    <form class="form form--wide" th:action="@{/donaciones/nueva}" th:object="${donacion}" method="post">
+    <form class="form form--donacion" th:action="@{/donaciones/nueva}" th:object="${donacion}" method="post">
 
         <fieldset class="fieldset">
             <legend class="fieldset__legend">1. Datos Generales de la Donación</legend>

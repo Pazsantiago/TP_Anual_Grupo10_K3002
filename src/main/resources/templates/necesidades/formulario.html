@@ -29,7 +29,7 @@
         </div>
     </section>
 
-    <form class="form" th:action="@{/necesidades}" th:object="${necesidad}" method="post">
+    <form class="form form--necesidades" th:action="@{/necesidades}" th:object="${necesidad}" method="post">
         <input type="hidden" th:field="*{tipo}" th:value="${tipoActual}"/>
 
         <fieldset class="fieldset">

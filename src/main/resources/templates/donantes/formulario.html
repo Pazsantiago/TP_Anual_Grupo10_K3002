@@ -27,8 +27,8 @@
             </div>
         </fieldset>
 
-        <form class="form" th:action="@{${session.userRol != null and #strings.contains(session.userRol, 'ADMIN') ? '/donantes/nuevo/admin' : '/donantes/nuevo'}}"
-              th:object="${donante}" method="post" id="formDonante">
+        <form class="form form--registro" th:action="@{${session.userRol != null and #strings.contains(session.userRol, 'ADMIN') ? '/donantes/nuevo/admin' : '/donantes/nuevo'}}"
+              th:object="${donante}" method="post"  id="formDonante">
 
             <input type="hidden" id="personaTipo" th:field="*{persona.tipo}" value="HUMANA" />
 

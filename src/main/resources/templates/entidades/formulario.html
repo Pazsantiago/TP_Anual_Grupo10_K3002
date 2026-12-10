@@ -14,7 +14,7 @@
   <p class="banner banner--error" role="alert" th:if="${error}" th:text="${error}"></p>
 
   <section class="card">
-    <form class="form" th:action="@{/entidadesBeneficiarias/nueva}" th:object="${entidad}" method="post">
+    <form class="form form--registro" th:action="@{/entidadesBeneficiarias/nueva}" th:object="${entidad}" method="post">
 
       <fieldset class="fieldset">
         <legend class="fieldset__legend">Datos Generales</legend>

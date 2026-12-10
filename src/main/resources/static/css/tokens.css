@@ -1,5 +1,5 @@
 :root {
-    /* Estructura y Cabeceras · Slate Dark 900 (Oscuro Profundo) */
+    /* Estructura y Cabeceras · Slate Dark 900 (Se mantienen tus colores exactos) */
     --color-primary: #0f172a;
     --color-primary-dark: #020617;
     --color-primary-light: #334155;
@@ -25,16 +25,16 @@
     --color-error-bg: #fef2f2;
 
     /* Accesibilidad */
-    --focus-ring: 3px solid rgba(37, 99, 235, 0.35);
+    --focus-ring: 3px solid rgba(37, 99, 235, 0.45);
     --focus-ring-on-dark: 3px solid #ffffff;
 
-    /* Tipografía */
+    /* Tipografía Adaptativa */
     --font-base: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --text-sm: 0.875rem;
     --text-md: 1rem;
     --text-lg: 1.125rem;
-    --text-xl: 1.5rem;
-    --text-2xl: 2.25rem;
+    --text-xl: clamp(1.25rem, 3vw, 1.5rem);
+    --text-2xl: clamp(1.75rem, 4vw, 2.25rem);
     --leading-tight: 1.2;
     --leading-base: 1.6;
     --weight-regular: 400;
@@ -50,20 +50,23 @@
     --radius: 0.75rem;
     --radius-pill: 9999px;
 
-    /* Layout y Ancho de Formulario Expandido */
+    /* Layout y Touch Target Mínimo (Cumple Recomendaciones WCAG AA - 48px) */
     --container-max: 72rem;
-    --form-max: 56rem;             /* Formulario ancho y cómodo */
+    --form-max: 56rem;
     --measure: 70ch;
     --table-min: 36rem;
-    --hit: 44px;
+    --hit: 48px;
 
-    /* Sombras Minimalistas Sutiles */
-    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
-    --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.12);
+    /* Sombras Notorias y Profundas */
+    --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 16px -2px rgba(15, 23, 42, 0.09), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 16px 32px -4px rgba(15, 23, 42, 0.14), 0 6px 12px -2px rgba(15, 23, 42, 0.06);
 
-    /* Animaciones */
-    --duration: 0.2s;
+    /* Animaciones Notorias */
+    --duration: 0.25s;
     --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --transition-fast: all var(--duration) var(--ease-smooth);
+    --transition-bounce: all var(--duration) var(--ease-bounce);
 }
