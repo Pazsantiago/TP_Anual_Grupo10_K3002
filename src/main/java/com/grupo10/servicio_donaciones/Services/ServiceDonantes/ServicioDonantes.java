@@ -10,6 +10,8 @@ import com.grupo10.servicio_donaciones.donaciones.dominio.donante.PersonaJuridic
 import com.grupo10.servicio_donaciones.donaciones.mensajes.TipoEvento;
 import com.grupo10.servicio_donaciones.repositorios.RepoCategorias;
 import com.grupo10.servicio_donaciones.repositorios.RepoDonantes;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -37,6 +39,8 @@ public class ServicioDonantes {
     private final RestClient restClientMensajes;
     private final Comunicador comunicador;
     private final KeycloakAdminService keycloakAdminService;
+    @PersistenceContext
+    private final EntityManager entityManager;
 
     public List<Donante> getAllPersonas() {
         log.info("Conectando a la BD para obtener la lista de todos los donantes...");
@@ -174,9 +178,18 @@ public class ServicioDonantes {
             Long cantDonantesAnteriores = repoDonantes.count();
             List<Donante> importados = revisarDonantesRepetidos(donantes);
             if (!importados.isEmpty()) {
-                log.info("Conectando a la BD para guardar los donantes importados desde CSV...");
-                this.repoDonantes.saveAll(importados);
-                log.info("Donantes guardados en la BD con éxito.");
+                log.info("Guardando {} donantes en la BD por lotes...", importados.size());
+                int batchSize = 200;
+                for (int i = 0; i < importados.size(); i += batchSize) {
+                    int fin = Math.min(i + batchSize, importados.size());
+                    List<Donante> lote = importados.subList(i, fin);
+
+                    repoDonantes.saveAll(lote);
+                    entityManager.flush();
+                    entityManager.clear();
+
+                    log.info("Progreso guardado: {} / {} donantes...", fin, importados.size());
+                }
                 log.info("Archivo importado correctamente - Cantidad de registros creados: {}", ((repoDonantes.count()) - cantDonantesAnteriores));
                 procesarIntegracionesExternas(importados);
             }
