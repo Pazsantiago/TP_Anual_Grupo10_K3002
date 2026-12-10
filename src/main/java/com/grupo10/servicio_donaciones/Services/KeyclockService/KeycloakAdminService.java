@@ -33,7 +33,7 @@ public class KeycloakAdminService {
     @Value("${keycloak.admin.password:admin}")
     private String adminPassword;
 
-    private String obtenerAdminToken() {
+    public String obtenerAdminToken() {
         String tokenUrl = keycloakServerUrl + "/realms/master/protocol/openid-connect/token";
 
         HttpHeaders headers = new HttpHeaders();

@@ -1,5 +1,6 @@
 package com.grupo10.servicio_donaciones.configuration;
 
+import com.grupo10.servicio_donaciones.Services.KeyclockService.KeycloakAdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,15 +42,20 @@ public class RestClientConfig {
 
     @Bean
     @Qualifier("restClientIncentivos")
-    public RestClient restClientIncentivos() {
+    public RestClient restClientIncentivos(KeycloakAdminService keycloakAdminService) {
         return RestClient.builder()
                 .baseUrl(urlIncentivos)
                 .requestInterceptor((request, body, execution) -> {
                     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
                     if (auth != null && auth.getPrincipal() instanceof Jwt jwt) {
                         request.getHeaders().set(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.getTokenValue());
+                    } else {
+                        String adminToken = keycloakAdminService.obtenerAdminToken();
+                        if (adminToken != null) {
+                            request.getHeaders().set(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken);
+                        }
                     }
-
                     return execution.execute(request, body);
                 })
                 .build();
