@@ -8,9 +8,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface RepoDonantes extends JpaRepository<Donante, Long> {
+    @Query("SELECT LOWER(m.correoElectronico) FROM Donante d JOIN d.mediosDeContacto m WHERE m.correoElectronico IS NOT NULL")
+    Set<String> findAllCorreosSet();
+
     @Query("SELECT DISTINCT d FROM Donante d " +
             "WHERE LOWER(TRIM(d.correoUsuario)) = LOWER(TRIM(:correo))")
     Optional<Donante> buscarPorCorreoIgnoreCase(@Param("correo") String correo);

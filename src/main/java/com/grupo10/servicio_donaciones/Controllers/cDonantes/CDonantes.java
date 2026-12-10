@@ -113,14 +113,15 @@ public class CDonantes {
     @PostMapping("/importador")
     public ResponseEntity<?> importarCSV(@RequestParam("archivo") MultipartFile archivo) {
         try {
-            log.info("Iniciando importación de donantes desde archivo CSV...");
+
             if (archivo.isEmpty()) {
                 log.warn("El archivo CSV subido está vacío.");
                 return ResponseEntity.badRequest().body("El archivo está vacío.");
             }
-            var result = servicioDonantes.importarCSV(archivo);
+            List<Donante> donantesDelCsv = servicioDonantes.iniciarImportacionCSV(archivo);
+            servicioDonantes.importarCSV(donantesDelCsv);
             log.info("Importación de archivo CSV procesada exitosamente.");
-            return ResponseEntity.ok(result);
+            return ResponseEntity.ok().build();
         } catch (Exception e) {
             log.error("Error durante la importación CSV: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());

@@ -9,11 +9,11 @@ import com.grupo10.servicio_donaciones.donaciones.dominio.donante.PersonaHumana;
 import com.grupo10.servicio_donaciones.donaciones.dominio.donante.PersonaJuridica;
 import com.grupo10.servicio_donaciones.donaciones.mensajes.TipoEvento;
 import com.grupo10.servicio_donaciones.repositorios.RepoCategorias;
-import com.grupo10.servicio_donaciones.repositorios.RepoDonaciones;
 import com.grupo10.servicio_donaciones.repositorios.RepoDonantes;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +21,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -33,7 +30,6 @@ import java.util.UUID;
 public class ServicioDonantes {
     private final Importador importadorCSV = Importador.GetInstance();
     private final RepoDonantes repoDonantes;
-    private final RepoDonaciones repoDonaciones;
     private final RepoCategorias repoCategorias;
     @Qualifier("restClientIncentivos")
     private final RestClient restClientIncentivos;
@@ -115,22 +111,23 @@ public class ServicioDonantes {
     @Transactional
     private List<Donante> revisarDonantesRepetidos(List<Donante> donantes) {
         List<Donante> donantesAProcesar = new ArrayList<>();
+        Set<String> correosExistentesInDB = repoDonantes.findAllCorreosSet();
 
         for (Donante donanteCSV : donantes) {
-            String correo = donanteCSV.getMediosDeContacto().get(0).getCorreoElectronico();
-            log.info("Conectando a la BD para verificar si el donante con correo '{}' ya existe...", correo);
-            Optional<Donante> existenteEnDB = repoDonantes.buscarPorCorreoIgnoreCase(correo);
+            String correo = donanteCSV.obtenerContactoPredeterminado().getCorreoElectronico().toLowerCase();
 
-            if (existenteEnDB.isPresent()) {
-                log.info("Donante con correo '{}' existente en BD. Preparando actualización...", correo);
-                Donante donanteAActualizar = existenteEnDB.get();
-                donanteAActualizar.setPersona(donanteCSV.getPersona());
-                donanteAActualizar.setMediosDeContacto(donanteCSV.getMediosDeContacto());
-
-                donantesAProcesar.add(donanteAActualizar); //UPDATE
+            if (correosExistentesInDB.contains(correo)) {
+                // Si existe, UPDATE
+                Optional<Donante> existenteEnDB = repoDonantes.buscarPorCorreoIgnoreCase(correo);
+                if (existenteEnDB.isPresent()) {
+                    Donante donanteAActualizar = existenteEnDB.get();
+                    donanteAActualizar.setPersona(donanteCSV.getPersona());
+                    donanteAActualizar.setMediosDeContacto(donanteCSV.getMediosDeContacto());
+                    donantesAProcesar.add(donanteAActualizar);
+                }
             } else {
-                log.info("Donante con correo '{}' nuevo en BD. Preparando inserción...", correo);
-                donantesAProcesar.add(donanteCSV); //INSERT
+                // Si es nuevo, INSERT
+                donantesAProcesar.add(donanteCSV);
             }
         }
         return donantesAProcesar;
@@ -163,30 +160,41 @@ public class ServicioDonantes {
         );
     }
 
-    @Transactional
-    public String importarCSV(MultipartFile archivo) {
-        log.info("Conectando a la BD para consultar la cantidad actual de donantes...");
-        Integer cantDonantesAnteriores = repoDonantes.findAll().size();
-        List<Donante> importados = revisarDonantesRepetidos(importadorCSV.importarCsv(archivo));
 
-        if (!importados.isEmpty()) {
-            log.info("Conectando a la BD para guardar los donantes importados desde CSV...");
-            this.repoDonantes.saveAll(importados);
-            log.info("Donantes guardados en la BD con éxito.");
+    public List<Donante> iniciarImportacionCSV(MultipartFile archivo) {
+        log.info("Iniciando importación de donantes desde archivo CSV...");
+        return importadorCSV.importarCsv(archivo);
+    }
 
-            for (Donante donante : importados) {
+    @Async
+    public void importarCSV(List<Donante> donantes) {
+        try {
+            log.info("Conectando a la BD para consultar la cantidad actual de donantes...");
+            Long cantDonantesAnteriores = repoDonantes.count();
+            List<Donante> importados = revisarDonantesRepetidos(donantes);
+            if (!importados.isEmpty()) {
+                log.info("Conectando a la BD para guardar los donantes importados desde CSV...");
+                this.repoDonantes.saveAll(importados);
+                log.info("Donantes guardados en la BD con éxito.");
+
+
+                log.info("Archivo importado correctamente - Cantidad de registros creados: {}", ((repoDonantes.count()) - cantDonantesAnteriores));
+                procesarIntegracionesExternas(importados);
+            }
+        } catch (Exception e) {
+            log.error("Error al procesar la importación masiva de CSV", e);
+        }
+    }
+
+    private void procesarIntegracionesExternas(List<Donante> donantes) {
+        for (Donante donante : donantes) {
+            try {
                 crearUsuarioKeycloak(donante, donante.obtenerContactoPredeterminado().getCorreoElectronico());
                 comunicador.enviarDonante(donante, restClientIncentivos);
+            } catch (Exception ex) {
+                log.error("Error procesando integración para el donante: {}", donante.getId(), ex);
             }
-
-            log.info("Conectando a la BD para realizar conteo final de donantes...");
-            long total = repoDonantes.count();
-            log.info("Conteo finalizado. Total acumulado: {}", total);
-
-            return "Archivo importado correctamente" +
-                    " - Cantidad de registros creados: " + (total - cantDonantesAnteriores);
         }
-        return "No se pudo importar el archivo";
     }
 
     @Transactional
