@@ -16,7 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 public class Donante {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "donante_seq")
+    @SequenceGenerator(name = "donante_seq", sequenceName = "donante_id_seq", allocationSize = 50)
     private Long id;
     @OneToMany(mappedBy = "donante", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<Donacion> donaciones = new ArrayList<>();

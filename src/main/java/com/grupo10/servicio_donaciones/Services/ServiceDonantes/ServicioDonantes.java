@@ -171,7 +171,6 @@ public class ServicioDonantes {
     }
 
     @Async
-    @Transactional
     public void importarCSV(List<Donante> donantes) {
         try {
             log.info("Conectando a la BD para consultar la cantidad actual de donantes...");
@@ -179,22 +178,25 @@ public class ServicioDonantes {
             List<Donante> importados = revisarDonantesRepetidos(donantes);
             if (!importados.isEmpty()) {
                 log.info("Guardando {} donantes en la BD por lotes...", importados.size());
-                int batchSize = 200;
-                for (int i = 0; i < importados.size(); i += batchSize) {
-                    int fin = Math.min(i + batchSize, importados.size());
-                    List<Donante> lote = importados.subList(i, fin);
-
-                    repoDonantes.saveAll(lote);
-                    entityManager.flush();
-                    entityManager.clear();
-
-                    log.info("Progreso guardado: {} / {} donantes...", fin, importados.size());
-                }
+                guardarPorLotes(importados);
                 log.info("Archivo importado correctamente - Cantidad de registros creados: {}", ((repoDonantes.count()) - cantDonantesAnteriores));
                 procesarIntegracionesExternas(importados);
             }
         } catch (Exception e) {
             log.error("Error al procesar la importación masiva de CSV", e);
+        }
+    }
+
+    @Transactional
+    public void guardarPorLotes(List<Donante> importados) {
+        int batchSize = 200;
+        for (int i = 0; i < importados.size(); i += batchSize) {
+            int fin = Math.min(i + batchSize, importados.size());
+            List<Donante> lote = importados.subList(i, fin);
+            repoDonantes.saveAll(lote);
+            entityManager.flush();
+            entityManager.clear();
+            log.info("Progreso guardado: {} / {} donantes...", fin, importados.size());
         }
     }
 
