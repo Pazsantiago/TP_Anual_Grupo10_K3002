@@ -5,18 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="67621db1-9369-4a54-97ba-ab1256cb9f2b" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/atoms/button.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/atoms/button.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/base.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/base.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/card.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/card.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/molecules/field.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/molecules/field.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/form.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/form.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/organisms/table.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/organisms/table.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/static/css/tokens.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/static/css/tokens.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/donaciones/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/donaciones/formulario.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/donantes/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/donantes/formulario.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/entidades/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/entidades/formulario.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/templates/necesidades/formulario.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/templates/necesidades/formulario.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
