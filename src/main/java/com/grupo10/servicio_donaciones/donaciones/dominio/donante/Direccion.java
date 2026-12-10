@@ -1,9 +1,6 @@
 package com.grupo10.servicio_donaciones.donaciones.dominio.donante;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,7 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Direccion {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "direccion_seq")
+    @SequenceGenerator(name = "direccion_seq", sequenceName = "direccion_id_seq", allocationSize = 50)
     private Long id;
     private String calle;
     private Integer altura;
