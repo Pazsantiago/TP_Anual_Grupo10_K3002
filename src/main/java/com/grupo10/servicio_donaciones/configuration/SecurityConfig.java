@@ -18,6 +18,7 @@ public class SecurityConfig {
                 .addFilterBefore(new RateLimitingFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                                 .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
+                                .requestMatchers("/api/dev/limpiar-keycloak").permitAll()
                                 .requestMatchers("/error", "/graphql", "/graphiql", "/graphql/**", "/graphiql/**").permitAll()
                                 .requestMatchers(HttpMethod.POST, "/api/donantes", "/api/entidadesBeneficiarias").permitAll()
                                 .anyRequest().authenticated() // Exige token para cualquier endpoint
