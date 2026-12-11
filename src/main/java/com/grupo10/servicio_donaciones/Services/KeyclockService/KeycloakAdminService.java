@@ -123,4 +123,46 @@ public class KeycloakAdminService {
             System.err.println("No se pudo asignar el rol en Keycloak: " + e.getMessage());
         }
     }
+
+
+    // SACAR ESTO DESPUES!!!
+    public String limpiarUsuariosExceptoAdminYChofer() {
+        String adminToken = obtenerAdminToken(); // Reutiliza el token de admin que ya tenés implementado
+        String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users?max=2000";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(adminToken);
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+
+        // 1. Obtener la lista de usuarios desde Keycloak
+        ResponseEntity<List> response = restTemplate.exchange(usersUrl, HttpMethod.GET, request, List.class);
+        List<Map<String, Object>> usuarios = response.getBody();
+
+        if (usuarios == null || usuarios.isEmpty()) {
+            return "No se encontraron usuarios en Keycloak.";
+        }
+
+        int borrados = 0;
+        for (Map<String, Object> usuario : usuarios) {
+            String id = (String) usuario.get("id");
+            String username = (String) usuario.get("username");
+            String email = (String) usuario.get("email");
+
+            // 2. Excluir a 'admin' y 'chofer'
+            boolean esAdmin = "admin".equalsIgnoreCase(username) || (email != null && email.toLowerCase().contains("admin"));
+            boolean esChofer = "chofer".equalsIgnoreCase(username) || (email != null && email.toLowerCase().contains("chofer"));
+
+            if (!esAdmin && !esChofer) {
+                String deleteUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + id;
+                try {
+                    restTemplate.exchange(deleteUrl, HttpMethod.DELETE, request, Void.class);
+                    borrados++;
+                } catch (Exception e) {
+                    // Continúa borrando el resto si alguno falla
+                }
+            }
+        }
+
+        return "Limpieza completada exitosamente. Se borraron " + borrados + " usuarios y se conservaron 'admin' y 'chofer'.";
+    }
 }
