@@ -18,7 +18,7 @@ public class RestClientNotificacionConfig {
 
         @Value("${internal.secret}")
         private String internalSecret;
-        
+
         @Bean
         @Qualifier("restClientNotificaciones")
         public RestClient restClient() {
