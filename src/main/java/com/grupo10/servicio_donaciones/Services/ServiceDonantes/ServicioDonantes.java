@@ -29,6 +29,7 @@ import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
@@ -143,17 +144,18 @@ public class ServicioDonantes {
     }
 
     @Transactional
-    public void crearUsuarioKeycloak(Donante donante, String email) {
+    public void crearUsuarioKeycloak(Donante donante, String email, String adminToken) {
         String targetEmail = (email != null && !email.isBlank()) ? email : donante.obtenerContactoPredeterminado().getCorreoElectronico();
         String clave = "Tmp_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10) + "!A9";
 
-        log.info("Iniciando llamada al servicio Keycloak para crear usuario con email: {}", targetEmail);
+        log.info("Iniciando llamada al servicio Keycloak para crear usuario con email: {} e id: {}", targetEmail, donante.getId());
         keycloakAdminService.crearUsuarioEnKeycloak(
                 targetEmail,
                 clave,
-                "ROLE_DONANTE"
+                "ROLE_DONANTE",
+                adminToken
         );
-        log.info("Usuario creado en el servicio Keycloak exitosamente para email: {}", targetEmail);
+        log.info("Usuario creado en el servicio Keycloak exitosamente para email: {} e id: {}", targetEmail, donante.getId());
 
         //Avisar credencial a donante
         String nombre = (donante.getPersona() instanceof PersonaHumana ph)
@@ -216,12 +218,25 @@ public class ServicioDonantes {
     }
 
     private void procesarKeycloak(List<Donante> donantes) {
-        ExecutorService pool = Executors.newFixedThreadPool(30);
+        ExecutorService pool = Executors.newFixedThreadPool(10);
+        AtomicReference<String> tokenRef = new AtomicReference<>(keycloakAdminService.obtenerAdminToken());
+
         donantes.forEach(d -> pool.submit(() -> {
-            try {
-                crearUsuarioKeycloak(d, d.obtenerContactoPredeterminado().getCorreoElectronico());
-            } catch (Exception ex) {
-                log.error("Error Keycloak para donante {}: {}", d.getId(), ex.getMessage());
+            int reintentos = 0;
+            while (true) {
+                try {
+                    crearUsuarioKeycloak(d, d.obtenerContactoPredeterminado().getCorreoElectronico(), tokenRef.get());
+                    break;
+                } catch (Exception ex) {
+                    if (ex.getMessage() != null && ex.getMessage().contains("401") && reintentos == 0) {
+                        log.info("Token expirado, obteniendo nuevo...");
+                        tokenRef.set(keycloakAdminService.obtenerAdminToken());
+                        reintentos++;
+                        continue;
+                    }
+                    log.error("Error Keycloak para donante {}: {}", d.getId(), ex.getMessage());
+                    break;
+                }
             }
         }));
         pool.shutdown();
@@ -237,6 +252,7 @@ public class ServicioDonantes {
         ExecutorService pool = Executors.newFixedThreadPool(5);
         donantes.forEach(d -> pool.submit(() -> {
             try {
+                log.info("Enviando donante al servicio de incentivos con id: {} ", d.getId());
                 comunicador.enviarDonante(d, restClientIncentivos);
             } catch (Exception ex) {
                 log.error("Error Incentivos para donante {}: {}", d.getId(), ex.getMessage());

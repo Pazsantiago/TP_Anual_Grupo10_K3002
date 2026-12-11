@@ -72,8 +72,7 @@ public class KeycloakAdminService {
         return (String) response.getBody().get("access_token");
     }
 
-    public void crearUsuarioEnKeycloak(String email, String password, String rol) {
-        String adminToken = obtenerAdminToken();
+    public void crearUsuarioEnKeycloak(String email, String password, String rol, String adminToken) {
         String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users";
 
         // Estructura del JSON que exige Keycloak

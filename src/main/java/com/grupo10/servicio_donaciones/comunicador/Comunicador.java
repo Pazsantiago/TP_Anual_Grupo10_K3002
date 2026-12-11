@@ -31,7 +31,8 @@ public class Comunicador {
                 .post()
                 .uri("/mensajes")
                 .body(new NotificacionRequestDTO(tipoNotificacion,
-                        "Su usuario ha sido creado! Debe ingresar sesión con esta contraseña: " + clave + " y luego cambiarla por una propia",
+                        "Su usuario ha sido creado! Debe ingresar sesión con este correo: " + correo + "esta contraseña: " + clave + " y luego cambiarla por una propia." +
+                                "Nota: Esa nueva contraseña será de donatrack y no de su cuenta de google ",
                         "Autenticación de donatrack!",
                         new DestinatarioRequestDTO(nombre, telefono, correo, telefono), tipoEvento.toString()))
                 .retrieve()
