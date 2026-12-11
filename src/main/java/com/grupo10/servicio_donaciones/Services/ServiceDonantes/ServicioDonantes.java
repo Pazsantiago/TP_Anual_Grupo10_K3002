@@ -26,6 +26,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -201,7 +204,7 @@ public class ServicioDonantes {
     }
 
     public void guardarPorLotes(List<Donante> importados) {
-        int batchSize = 500;
+        int batchSize = 1000;
         for (int i = 0; i < importados.size(); i += batchSize) {
             int fin = Math.min(i + batchSize, importados.size());
             List<Donante> lote = importados.subList(i, fin);
@@ -213,23 +216,39 @@ public class ServicioDonantes {
     }
 
     private void procesarKeycloak(List<Donante> donantes) {
-        for (Donante donante : donantes) {
+        ExecutorService pool = Executors.newFixedThreadPool(10);
+        donantes.forEach(d -> pool.submit(() -> {
             try {
-                crearUsuarioKeycloak(donante, donante.obtenerContactoPredeterminado().getCorreoElectronico());
+                crearUsuarioKeycloak(d, d.obtenerContactoPredeterminado().getCorreoElectronico());
             } catch (Exception ex) {
-                log.error("Error Keycloak para donante {}: {}", donante.getId(), ex.getMessage());
+                log.error("Error Keycloak para donante {}: {}", d.getId(), ex.getMessage());
             }
+        }));
+        pool.shutdown();
+        try {
+            pool.awaitTermination(1, TimeUnit.HOURS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
+        log.info("Keycloak completado: {} usuarios", donantes.size());
     }
 
     private void notificarIncentivos(List<Donante> donantes) {
-        for (Donante donante : donantes) {
+        ExecutorService pool = Executors.newFixedThreadPool(5);
+        donantes.forEach(d -> pool.submit(() -> {
             try {
-                comunicador.enviarDonante(donante, restClientIncentivos);
+                comunicador.enviarDonante(d, restClientIncentivos);
             } catch (Exception ex) {
-                log.error("Error Incentivos para donante {}: {}", donante.getId(), ex.getMessage());
+                log.error("Error Incentivos para donante {}: {}", d.getId(), ex.getMessage());
             }
+        }));
+        pool.shutdown();
+        try {
+            pool.awaitTermination(1, TimeUnit.HOURS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
+        log.info("Incentivos completado: {} notificados", donantes.size());
     }
 
     @Transactional
