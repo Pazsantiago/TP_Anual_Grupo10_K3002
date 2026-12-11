@@ -71,7 +71,7 @@ public class RestClientConfig {
 
                     return execution.execute(request, body);
                 })
-                .defaultHeader("X-Secret", secret)
+                .defaultHeader("X-Internal-Secret", secret)
                 .build();
     }
 }

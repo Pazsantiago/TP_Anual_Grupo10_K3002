@@ -216,7 +216,7 @@ public class ServicioDonantes {
     }
 
     private void procesarKeycloak(List<Donante> donantes) {
-        ExecutorService pool = Executors.newFixedThreadPool(10);
+        ExecutorService pool = Executors.newFixedThreadPool(30);
         donantes.forEach(d -> pool.submit(() -> {
             try {
                 crearUsuarioKeycloak(d, d.obtenerContactoPredeterminado().getCorreoElectronico());
