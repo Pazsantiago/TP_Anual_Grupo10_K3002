@@ -205,7 +205,7 @@ public class KeycloakAdminService {
                 restTemplate.exchange(deleteUserUrl, HttpMethod.DELETE, request, String.class);
             }
         } catch (Exception e) {
-
+            System.out.println("Error al eliminar usuario en Keycloak para email " + email + " :" + e.getMessage());
         }
     }
 
