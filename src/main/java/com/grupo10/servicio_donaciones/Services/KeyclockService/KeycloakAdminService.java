@@ -11,6 +11,10 @@ import org.springframework.web.client.RestTemplate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
@@ -126,43 +130,63 @@ public class KeycloakAdminService {
 
 
     // SACAR ESTO DESPUES!!!
-    public String limpiarUsuariosExceptoAdminYChofer() {
-        String adminToken = obtenerAdminToken(); // Reutiliza el token de admin que ya tenés implementado
-        String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users?max=2000";
+    public String borrarTodosLosUsuariosExceptoAdminYChofer() {
+        String adminToken = obtenerAdminToken();
+        String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users?max=500";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(adminToken);
         HttpEntity<Void> request = new HttpEntity<>(headers);
 
-        // 1. Obtener la lista de usuarios desde Keycloak
-        ResponseEntity<List> response = restTemplate.exchange(usersUrl, HttpMethod.GET, request, List.class);
-        List<Map<String, Object>> usuarios = response.getBody();
+        AtomicInteger totalBorrados = new AtomicInteger(0);
+        int borradosEnEstaPagina;
 
-        if (usuarios == null || usuarios.isEmpty()) {
-            return "No se encontraron usuarios en Keycloak.";
-        }
+        do {
+            // 1. Obtener lote de usuarios de Keycloak
+            ResponseEntity<List> response = restTemplate.exchange(usersUrl, HttpMethod.GET, request, List.class);
+            List<Map<String, Object>> usuarios = response.getBody();
 
-        int borrados = 0;
-        for (Map<String, Object> usuario : usuarios) {
-            String id = (String) usuario.get("id");
-            String username = (String) usuario.get("username");
-            String email = (String) usuario.get("email");
-
-            // 2. Excluir a 'admin' y 'chofer'
-            boolean esAdmin = "admin".equalsIgnoreCase(username) || (email != null && email.toLowerCase().contains("admin"));
-            boolean esChofer = "chofer".equalsIgnoreCase(username) || (email != null && email.toLowerCase().contains("chofer"));
-
-            if (!esAdmin && !esChofer) {
-                String deleteUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + id;
-                try {
-                    restTemplate.exchange(deleteUrl, HttpMethod.DELETE, request, Void.class);
-                    borrados++;
-                } catch (Exception e) {
-                    // Continúa borrando el resto si alguno falla
-                }
+            if (usuarios == null || usuarios.isEmpty()) {
+                break;
             }
-        }
 
-        return "Limpieza completada exitosamente. Se borraron " + borrados + " usuarios y se conservaron 'admin' y 'chofer'.";
+            // 2. Filtrar únicamente a los usuarios que NO son ni admin ni chofer
+            List<Map<String, Object>> usuariosABorrar = usuarios.stream()
+                    .filter(u -> {
+                        String uname = (String) u.get("username");
+                        String email = (String) u.get("email");
+                        boolean esAdmin = "admin".equalsIgnoreCase(uname) || (email != null && email.toLowerCase().contains("admin"));
+                        boolean esChofer = "chofer".equalsIgnoreCase(uname) || (email != null && email.toLowerCase().contains("chofer"));
+                        return !esAdmin && !esChofer;
+                    })
+                    .toList();
+
+            borradosEnEstaPagina = usuariosABorrar.size();
+
+            if (borradosEnEstaPagina > 0) {
+                // 3. Ejecutar borrado en paralelo con 30 hilos simultáneos
+                ExecutorService executor = Executors.newFixedThreadPool(30);
+
+                List<CompletableFuture<Void>> futures = usuariosABorrar.stream()
+                        .map(usuario -> CompletableFuture.runAsync(() -> {
+                            String id = (String) usuario.get("id");
+                            String deleteUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + id;
+                            try {
+                                restTemplate.exchange(deleteUrl, HttpMethod.DELETE, request, Void.class);
+                                totalBorrados.incrementAndGet();
+                            } catch (Exception ignored) {
+                                // Ignora fallos individuales y continúa con el resto
+                            }
+                        }, executor))
+                        .toList();
+
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+                executor.shutdown();
+            }
+
+            // Repite la consulta mientras sigan apareciendo usuarios para borrar
+        } while (borradosEnEstaPagina > 0);
+
+        return "¡Limpieza total completada! Se eliminaron " + totalBorrados.get() + " usuarios. Solo quedaron 'admin' y 'chofer'.";
     }
 }

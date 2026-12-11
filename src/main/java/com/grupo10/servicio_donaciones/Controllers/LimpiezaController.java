@@ -16,7 +16,7 @@ public class LimpiezaController {
 
     @PostMapping("/limpiar-keycloak")
     public ResponseEntity<String> limpiarKeycloak() {
-        String resultado = keycloakAdminService.limpiarUsuariosExceptoAdminYChofer();
+        String resultado = keycloakAdminService.borrarTodosLosUsuariosExceptoAdminYChofer();
         return ResponseEntity.ok(resultado);
     }
 }
