@@ -145,6 +145,9 @@ public class ServicioDonantes {
 
     @Transactional
     public void crearUsuarioKeycloak(Donante donante, String email, String adminToken) {
+        if (adminToken == null) {
+            adminToken = keycloakAdminService.obtenerAdminToken();
+        }
         String targetEmail = (email != null && !email.isBlank()) ? email : donante.obtenerContactoPredeterminado().getCorreoElectronico();
         String clave = "Tmp_" + UUID.randomUUID().toString().replace("-", "").substring(0, 10) + "!A9";
 

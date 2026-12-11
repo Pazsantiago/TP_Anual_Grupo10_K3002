@@ -99,7 +99,7 @@ public class CDonantes {
             log.info("Iniciando alta de donante por administrador con email: {}", email);
             Donante donante = mapper.deDTORequestADominio(dto);
             Donante creado = servicioDonantes.createPersona(donante);
-            servicioDonantes.crearUsuarioKeycloak(creado, email);
+            servicioDonantes.crearUsuarioKeycloak(creado, email, null);
             var result = mapper.deDominioAResponse(creado);
             log.info("Donante y usuario de Keycloak creados por administrador exitosamente.");
             return ResponseEntity.ok(result);
