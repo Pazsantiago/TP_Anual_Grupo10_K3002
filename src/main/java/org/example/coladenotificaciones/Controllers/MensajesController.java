@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/mensajes")
 public class MensajesController {
-    @Value("${INTERNAL_SECRET}")
+    @Value("${INTERNAL_SECRET_IN}")
     private String internalSecret;
 
     private final MensajesService mensajesService;
