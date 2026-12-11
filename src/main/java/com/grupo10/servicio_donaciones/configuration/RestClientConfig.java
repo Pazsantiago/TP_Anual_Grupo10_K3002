@@ -23,6 +23,9 @@ public class RestClientConfig {
     @Value("${conexiones.cola-de-mensajes}")
     private String urlMensajes;
 
+    @Value("${INTERNAL_SECRET}")
+    private String secret;
+
     @Bean
     @Qualifier("restClientBrokerLogistica")
     public RestClient restClientBroker() {
@@ -52,6 +55,7 @@ public class RestClientConfig {
                     }
                     return execution.execute(request, body);
                 })
+                .defaultHeader("X-Secret", secret)
                 .build();
     }
 

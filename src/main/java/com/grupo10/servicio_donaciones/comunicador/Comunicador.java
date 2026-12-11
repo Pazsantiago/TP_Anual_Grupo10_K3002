@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class Comunicador {
+
     public void comunicarMensaje(String nombre, String correo, String telefono, MedioNotificacion tipoNotificacion, TipoEvento tipoEvento, RestClient restClient) {
         restClient
                 .post()

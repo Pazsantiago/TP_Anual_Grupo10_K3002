@@ -70,6 +70,7 @@ logging:
 
 diasTolerablesDeVencimiento: ${DIASTOLERABLESDEVENCIMIENTO:14}
 
+
 server:
   port: ${SERVER_PORT:8080}
 

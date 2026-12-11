@@ -17,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
@@ -181,7 +183,16 @@ public class ServicioDonantes {
                 log.info("Guardando {} donantes en la BD por lotes...", importados.size());
                 guardarPorLotes(importados);
                 log.info("Archivo importado correctamente - Cantidad de registros creados: {}", ((repoDonantes.count()) - cantDonantesAnteriores));
-                new Thread(() -> procesarKeycloak(importados)).start();
+
+                SecurityContext context = SecurityContextHolder.getContext();
+                new Thread(() -> {
+                    SecurityContextHolder.setContext(context);
+                    try {
+                        procesarKeycloak(importados);
+                    } finally {
+                        SecurityContextHolder.clearContext();
+                    }
+                }).start();
                 new Thread(() -> notificarIncentivos(importados)).start();
             }
         } catch (Exception e) {
