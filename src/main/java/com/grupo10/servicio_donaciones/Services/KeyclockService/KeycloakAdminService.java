@@ -8,10 +8,12 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -19,6 +21,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Service
 @RequiredArgsConstructor
 public class KeycloakAdminService {
+
+    private final ConcurrentHashMap<String, Map<String, Object>> roleCache = new ConcurrentHashMap<>();
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -36,23 +40,6 @@ public class KeycloakAdminService {
 
     @Value("${keycloak.admin.password:admin}")
     private String adminPassword;
-
-    public String obtenerTokenServicios() {
-        String tokenUrl = keycloakServerUrl + "/realms/" + realm + "/protocol/openid-connect/token";
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add("client_id", adminClientId);
-        body.add("grant_type", "password");
-        body.add("username", adminUsername);
-        body.add("password", adminPassword);
-
-        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
-        ResponseEntity<Map> response = restTemplate.postForEntity(tokenUrl, request, Map.class);
-
-        return (String) response.getBody().get("access_token");
-    }
 
     public String obtenerAdminToken() {
         String tokenUrl = keycloakServerUrl + "/realms/master/protocol/openid-connect/token";
@@ -75,14 +62,12 @@ public class KeycloakAdminService {
     public void crearUsuarioEnKeycloak(String email, String password, String rol, String adminToken) {
         String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users";
 
-        // Estructura del JSON que exige Keycloak
         Map<String, Object> userJson = new HashMap<>();
         userJson.put("username", email);
         userJson.put("email", email);
         userJson.put("enabled", true);
         userJson.put("emailVerified", true);
 
-        // Credenciales (Contraseña)
         Map<String, Object> credential = new HashMap<>();
         credential.put("type", "password");
         credential.put("value", password);
@@ -95,61 +80,88 @@ public class KeycloakAdminService {
 
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(userJson, headers);
 
-        restTemplate.postForEntity(usersUrl, request, String.class);
-        asignarRolAUsuario(email, rol, adminToken);
+        // 1. Crear usuario en Keycloak (Devuelve 201 Created)
+        ResponseEntity<String> response = restTemplate.postForEntity(usersUrl, request, String.class);
+
+        // 2. Extraer el userId directamente del Header Location (Evita la llamada GET de búsqueda)
+        URI location = response.getHeaders().getLocation();
+        if (location != null) {
+            String path = location.getPath();
+            String userId = path.substring(path.lastIndexOf('/') + 1);
+
+            // 3. Asignar rol usando el userId
+            asignarRolAUsuarioPorId(userId, rol, adminToken);
+        }
     }
 
-    private void asignarRolAUsuario(String email, String nombreRol, String adminToken) {
+    private void asignarRolAUsuarioPorId(String userId, String nombreRol, String adminToken) {
         try {
             String rolLimpio = nombreRol.replace("ROLE_", "");
 
-            String searchUserUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users?username=" + email;
+            // Se obtiene del cache o se consulta a Keycloak UNA SOLA VEZ
+            Map<String, Object> roleMap = roleCache.computeIfAbsent(rolLimpio, key -> obtenerRolDeKeycloak(key, adminToken));
+
+            if (roleMap == null) return;
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(adminToken);
+
+            String addRoleUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm";
+            HttpEntity<List<Map<String, Object>>> addRoleRequest = new HttpEntity<>(List.of(roleMap), headers);
+
+            restTemplate.postForEntity(addRoleUrl, addRoleRequest, String.class);
+        } catch (Exception e) {
+            System.err.println("No se pudo asignar el rol en Keycloak al usuario " + userId + ": " + e.getMessage());
+        }
+    }
+
+    private Map<String, Object> obtenerRolDeKeycloak(String rolLimpio, String adminToken) {
+        try {
+            String getRoleUrl = keycloakServerUrl + "/admin/realms/" + realm + "/roles/" + rolLimpio;
             HttpHeaders headers = new HttpHeaders();
             headers.setBearerAuth(adminToken);
             HttpEntity<Void> request = new HttpEntity<>(headers);
 
-            ResponseEntity<List> userResponse = restTemplate.exchange(searchUserUrl, HttpMethod.GET, request, List.class);
-            if (userResponse.getBody() == null || userResponse.getBody().isEmpty()) return;
-
-            Map<String, Object> usuario = (Map<String, Object>) userResponse.getBody().get(0);
-            String userId = (String) usuario.get("id");
-
-            String getRoleUrl = keycloakServerUrl + "/admin/realms/" + realm + "/roles/" + rolLimpio;
             ResponseEntity<Map> roleResponse = restTemplate.exchange(getRoleUrl, HttpMethod.GET, request, Map.class);
-            Map<String, Object> roleMap = roleResponse.getBody();
-
-            String addRoleUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/realm";
-            HttpEntity<List<Map<String, Object>>> addRoleRequest = new HttpEntity<>(List.of(roleMap), headers);
-            restTemplate.postForEntity(addRoleUrl, addRoleRequest, String.class);
-
+            return roleResponse.getBody();
         } catch (Exception e) {
-            System.err.println("No se pudo asignar el rol en Keycloak: " + e.getMessage());
+            System.err.println("Error al obtener representación del rol " + rolLimpio + ": " + e.getMessage());
+            return null;
         }
     }
 
-
     // SACAR ESTO DESPUES!!!
     public String borrarTodosLosUsuariosExceptoAdminYChofer() {
-        String adminToken = obtenerAdminToken();
-        String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users?max=500";
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(adminToken);
-        HttpEntity<Void> request = new HttpEntity<>(headers);
-
         AtomicInteger totalBorrados = new AtomicInteger(0);
-        int borradosEnEstaPagina;
+        int borradosExitososEnEstaPagina;
 
         do {
-            // 1. Obtener lote de usuarios de Keycloak
-            ResponseEntity<List> response = restTemplate.exchange(usersUrl, HttpMethod.GET, request, List.class);
-            List<Map<String, Object>> usuarios = response.getBody();
+            // 1. Obtener token fresco en cada iteración para evitar el 401
+            String adminToken = obtenerAdminToken();
 
+            HttpHeaders headers = new HttpHeaders();
+            headers.setBearerAuth(adminToken);
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<Void> request = new HttpEntity<>(headers);
+
+            String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users?max=200";
+
+            // 2. Obtener lote de usuarios de Keycloak
+            ResponseEntity<List> response;
+            try {
+                response = restTemplate.exchange(usersUrl, HttpMethod.GET, request, List.class);
+            } catch (Exception e) {
+                System.err.println("Error al obtener usuarios de Keycloak: " + e.getMessage());
+                break;
+            }
+
+            List<Map<String, Object>> usuarios = response.getBody();
             if (usuarios == null || usuarios.isEmpty()) {
                 break;
             }
 
-            // 2. Filtrar únicamente a los usuarios que NO son ni admin ni chofer
+            // 3. Filtrar únicamente a los usuarios que NO son admin ni chofer
             List<Map<String, Object>> usuariosABorrar = usuarios.stream()
                     .filter(u -> {
                         String uname = (String) u.get("username");
@@ -160,31 +172,40 @@ public class KeycloakAdminService {
                     })
                     .toList();
 
-            borradosEnEstaPagina = usuariosABorrar.size();
-
-            if (borradosEnEstaPagina > 0) {
-                // 3. Ejecutar borrado en paralelo con 30 hilos simultáneos
-                ExecutorService executor = Executors.newFixedThreadPool(30);
-
-                List<CompletableFuture<Void>> futures = usuariosABorrar.stream()
-                        .map(usuario -> CompletableFuture.runAsync(() -> {
-                            String id = (String) usuario.get("id");
-                            String deleteUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + id;
-                            try {
-                                restTemplate.exchange(deleteUrl, HttpMethod.DELETE, request, Void.class);
-                                totalBorrados.incrementAndGet();
-                            } catch (Exception ignored) {
-                                // Ignora fallos individuales y continúa con el resto
-                            }
-                        }, executor))
-                        .toList();
-
-                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-                executor.shutdown();
+            if (usuariosABorrar.isEmpty()) {
+                break; // Si sólo quedan admin y chofer, terminamos
             }
 
-            // Repite la consulta mientras sigan apareciendo usuarios para borrar
-        } while (borradosEnEstaPagina > 0);
+            // 4. Borrado en paralelo moderado (5 hilos para NO tirar Keycloak con 503)
+            ExecutorService executor = Executors.newFixedThreadPool(5);
+            AtomicInteger borradosEnEstaPagina = new AtomicInteger(0);
+
+            List<CompletableFuture<Void>> futures = usuariosABorrar.stream()
+                    .map(usuario -> CompletableFuture.runAsync(() -> {
+                        String id = (String) usuario.get("id");
+                        String deleteUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + id;
+                        try {
+                            restTemplate.exchange(deleteUrl, HttpMethod.DELETE, request, Void.class);
+                            borradosEnEstaPagina.incrementAndGet();
+                            totalBorrados.incrementAndGet();
+                        } catch (Exception ignored) {
+                            // Si falla un usuario individual, se ignora y se reintentará en la siguiente pasada
+                        }
+                    }, executor))
+                    .toList();
+
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+            executor.shutdown();
+
+            borradosExitososEnEstaPagina = borradosEnEstaPagina.get();
+
+            // 5. Si en una vuelta no se pudo borrar absolutamente nadie, frenamos para evitar un bucle infinito
+            if (borradosExitososEnEstaPagina == 0) {
+                System.err.println("No se pudo eliminar ningún usuario en esta iteración. Deteniendo proceso.");
+                break;
+            }
+
+        } while (true);
 
         return "¡Limpieza total completada! Se eliminaron " + totalBorrados.get() + " usuarios. Solo quedaron 'admin' y 'chofer'.";
     }
