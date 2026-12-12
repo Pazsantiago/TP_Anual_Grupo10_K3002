@@ -143,8 +143,7 @@ public class ServicioDonantes {
         }
         return donantesAProcesar;
     }
-
-    @Transactional
+    
     public void crearUsuarioKeycloak(Donante donante, String email, String adminToken) {
         if (adminToken == null) {
             adminToken = keycloakAdminService.obtenerAdminToken();
