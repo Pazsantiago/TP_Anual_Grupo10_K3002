@@ -12,10 +12,11 @@ ENV KC_HTTP_ENABLED=true
 ENV KC_HTTP_HOST=0.0.0.0
 ENV KC_HTTP_PORT=8080
 ENV KC_PROXY_HEADERS=xforwarded
-ENV KEYCLOAK_JAVA_OPTS="-Xms256m -Xmx384m -XX:MaxMetaspaceSize=128m"
+
+ENV JAVA_OPTS_APPEND="-Xms128m -Xmx320m -XX:MaxMetaspaceSize=96m -XX:+UseG1GC"
 
 EXPOSE 8080
 
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
 
-CMD ["start-dev"]
+CMD ["start-dev", "--optimized"]
