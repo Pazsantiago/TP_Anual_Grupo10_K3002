@@ -131,13 +131,14 @@ public class KeycloakAdminService {
         }
     }
 
+
     // SACAR ESTO DESPUES!!!
     public String borrarTodosLosUsuariosExceptoAdminYChofer() {
         AtomicInteger totalBorrados = new AtomicInteger(0);
-        int borradosExitososEnEstaPagina;
+        int borradosEnEstaPagina;
 
         do {
-            // 1. Obtener token fresco en cada iteración para evitar el 401
+            // 💡 IMPORTANTE: Obtener el token en CADA iteración para que nunca expire (dura 60s)
             String adminToken = obtenerAdminToken();
 
             HttpHeaders headers = new HttpHeaders();
@@ -147,12 +148,11 @@ public class KeycloakAdminService {
 
             String usersUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users?max=200";
 
-            // 2. Obtener lote de usuarios de Keycloak
             ResponseEntity<List> response;
             try {
                 response = restTemplate.exchange(usersUrl, HttpMethod.GET, request, List.class);
             } catch (Exception e) {
-                System.err.println("Error al obtener usuarios de Keycloak: " + e.getMessage());
+                System.out.println("Error al obtener lista de Keycloak: " + e.getMessage());
                 break;
             }
 
@@ -161,7 +161,6 @@ public class KeycloakAdminService {
                 break;
             }
 
-            // 3. Filtrar únicamente a los usuarios que NO son admin ni chofer
             List<Map<String, Object>> usuariosABorrar = usuarios.stream()
                     .filter(u -> {
                         String uname = (String) u.get("username");
@@ -172,40 +171,29 @@ public class KeycloakAdminService {
                     })
                     .toList();
 
-            if (usuariosABorrar.isEmpty()) {
-                break; // Si sólo quedan admin y chofer, terminamos
+            borradosEnEstaPagina = usuariosABorrar.size();
+
+            if (borradosEnEstaPagina > 0) {
+                // Usamos 5 hilos en paralelo para no colapsar la RAM de Keycloak en Render (evita el 503)
+                ExecutorService executor = Executors.newFixedThreadPool(5);
+
+                List<CompletableFuture<Void>> futures = usuariosABorrar.stream()
+                        .map(usuario -> CompletableFuture.runAsync(() -> {
+                            String id = (String) usuario.get("id");
+                            String deleteUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + id;
+                            try {
+                                restTemplate.exchange(deleteUrl, HttpMethod.DELETE, request, Void.class);
+                                totalBorrados.incrementAndGet();
+                            } catch (Exception ignored) {
+                            }
+                        }, executor))
+                        .toList();
+
+                CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+                executor.shutdown();
             }
 
-            // 4. Borrado en paralelo moderado (5 hilos para NO tirar Keycloak con 503)
-            ExecutorService executor = Executors.newFixedThreadPool(5);
-            AtomicInteger borradosEnEstaPagina = new AtomicInteger(0);
-
-            List<CompletableFuture<Void>> futures = usuariosABorrar.stream()
-                    .map(usuario -> CompletableFuture.runAsync(() -> {
-                        String id = (String) usuario.get("id");
-                        String deleteUrl = keycloakServerUrl + "/admin/realms/" + realm + "/users/" + id;
-                        try {
-                            restTemplate.exchange(deleteUrl, HttpMethod.DELETE, request, Void.class);
-                            borradosEnEstaPagina.incrementAndGet();
-                            totalBorrados.incrementAndGet();
-                        } catch (Exception ignored) {
-                            // Si falla un usuario individual, se ignora y se reintentará en la siguiente pasada
-                        }
-                    }, executor))
-                    .toList();
-
-            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-            executor.shutdown();
-
-            borradosExitososEnEstaPagina = borradosEnEstaPagina.get();
-
-            // 5. Si en una vuelta no se pudo borrar absolutamente nadie, frenamos para evitar un bucle infinito
-            if (borradosExitososEnEstaPagina == 0) {
-                System.err.println("No se pudo eliminar ningún usuario en esta iteración. Deteniendo proceso.");
-                break;
-            }
-
-        } while (true);
+        } while (borradosEnEstaPagina > 0);
 
         return "¡Limpieza total completada! Se eliminaron " + totalBorrados.get() + " usuarios. Solo quedaron 'admin' y 'chofer'.";
     }

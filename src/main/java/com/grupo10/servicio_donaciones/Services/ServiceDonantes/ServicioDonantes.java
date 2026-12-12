@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -164,14 +165,22 @@ public class ServicioDonantes {
         String nombre = (donante.getPersona() instanceof PersonaHumana ph)
                 ? ph.getNombre()
                 : ((PersonaJuridica) donante.getPersona()).getRazonSocial();
-        comunicador.enviarCredenciales(
-                clave,
-                nombre,
-                donante.obtenerContactoPredeterminado().getCorreoElectronico(),
-                donante.obtenerContactoPredeterminado().getTelefono(),
-                donante.obtenerContactoPredeterminado().getTipo(),
-                TipoEvento.USUARIO_CREADO, restClientMensajes
-        );
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                comunicador.enviarCredenciales(
+                        clave,
+                        nombre,
+                        targetEmail,
+                        donante.obtenerContactoPredeterminado().getTelefono(),
+                        donante.obtenerContactoPredeterminado().getTipo(),
+                        TipoEvento.USUARIO_CREADO,
+                        restClientMensajes
+                );
+            } catch (Exception e) {
+                log.error("No se pudo enviar notificación a {}: {}", targetEmail, e.getMessage());
+            }
+        });
     }
 
 
