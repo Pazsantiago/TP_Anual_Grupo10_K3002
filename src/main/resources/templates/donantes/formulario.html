@@ -158,7 +158,7 @@
                 <legend class="fieldset__legend">Cuenta de Usuario</legend>
                 <div class="field-row">
                     <div class="field">
-                        <label class="field__label" for="emailKeycloak">Correo electrónico (Usuario) <span th:replace="~{fragments/atoms :: requerido}"></span></label>
+                        <label class="field__label" for="emailKeycloak">Correo electrónico (De Donatrack y/o google) <span th:replace="~{fragments/atoms :: requerido}"></span></label>
                         <input class="field__control" id="emailKeycloak" type="email" name="email" placeholder="usuario@ejemplo.com" required/>
                     </div>
                     <div class="field" th:unless="${session.userRol != null and #strings.contains(session.userRol, 'ADMIN')}">
