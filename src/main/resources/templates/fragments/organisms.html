@@ -17,7 +17,7 @@
       </li>
       <li><a class="topbar__link" th:href="@{/panel}" style="padding: 0.25rem 0.4rem; font-size: 0.82rem;">Panel</a></li>
       <li><a class="topbar__link" th:href="@{/}" style="padding: 0.25rem 0.4rem; font-size: 0.82rem;">Sitio público</a></li>
-      <li th:if="${session.userRol != null"><a class="topbar__link" th:href="@{/logout}" style="padding: 0.25rem 0.4rem; font-size: 0.82rem;">Cerrar Sesión</a></li>
+      <li th:if="${session.userRol != null}"><a class="topbar__link" th:href="@{/logout}" style="padding: 0.25rem 0.4rem; font-size: 0.82rem;">Cerrar Sesión</a></li>
     </ul>
 
   </nav>
