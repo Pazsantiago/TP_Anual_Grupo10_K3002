@@ -119,13 +119,23 @@
     function toggleCamposTipo(selectElem) {
         const item = selectElem.closest('.item-bien');
         const divEstado = item.querySelector('.div-estado');
+        const selectEstado = divEstado.querySelector('select');
+
         const divVencimiento = item.querySelector('.div-vencimiento');
+        const inputVencimiento = divVencimiento.querySelector('input');
+
         if (selectElem.value === 'PERECEDERO') {
             divEstado.style.display = 'none';
+            if (selectEstado) selectEstado.disabled = true;
+
             divVencimiento.style.display = 'block';
+            if (inputVencimiento) inputVencimiento.disabled = false;
         } else {
             divEstado.style.display = 'block';
+            if (selectEstado) selectEstado.disabled = false;
+
             divVencimiento.style.display = 'none';
+            if (inputVencimiento) inputVencimiento.disabled = true;
         }
     }
 
@@ -142,9 +152,19 @@
             if (name) {
                 name = name.replace(/bienesDeEntrada\\[\d+\\]/, `bienesDeEntrada[${bienIndex}]`);
                 element.setAttribute('name', name);
-                if (element.tagName === 'INPUT') element.value = '';
+            }
+            if (element.tagName === 'INPUT') {
+                element.value = '';
+            } else if (element.tagName === 'SELECT' && !element.classList.contains('select-tipo-bien')) {
+                element.selectedIndex = 0;
             }
         });
+
+        const selectTipo = nuevoBien.querySelector('.select-tipo-bien');
+        if (selectTipo) {
+            selectTipo.value = 'CON_ESTADO';
+            toggleCamposTipo(selectTipo);
+        }
 
         contenedor.appendChild(nuevoBien);
         bienIndex++;
