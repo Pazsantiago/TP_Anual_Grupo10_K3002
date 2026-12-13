@@ -2,3 +2,13 @@
 out/
 target/
 *.iml
+# Credenciales
+.env
+.env.*
+!.env.example
+
+# Exportaciones privadas de Keycloak
+servicio_autenticacion/keycloak-export/
+
+# Archivos locales
+Nueva carpeta comprimida (en zip).zip
