@@ -1,22 +1,13 @@
-FROM quay.io/keycloak/keycloak:26.8.2 AS builder
+FROM quay.io/keycloak/keycloak:26.0.0 AS builder
 
 ENV KC_DB=postgres
-
 RUN /opt/keycloak/bin/kc.sh build
 
-FROM quay.io/keycloak/keycloak:26.8.2
+FROM quay.io/keycloak/keycloak:26.0.0
 
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 
-ENV KC_HTTP_ENABLED=true
-ENV KC_HTTP_HOST=0.0.0.0
-ENV KC_HTTP_PORT=8080
-ENV KC_PROXY_HEADERS=xforwarded
+ENV JAVA_OPTS="-Xmx512m -XX:MaxRAMPercentage=60"
+ENV KC_CACHE=local
 
-ENV JAVA_OPTS_APPEND="-Xms64m -Xmx260m -XX:MaxMetaspaceSize=160m -XX:+UseG1GC"
-
-EXPOSE 8080
-
-ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
-
-CMD ["start-dev"]
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh", "start", "--optimized", "--http-port=8080", "--proxy-headers=xforwarded"]
